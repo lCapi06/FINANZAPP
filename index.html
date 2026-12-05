@@ -195,6 +195,7 @@
     .acc-card.acc-child { background-image: none; background-color: rgb(255 255 255 / 0.06); box-shadow: none; }
     .acc-card.acc-child[data-perf="up"] { background-color: rgb(16 185 129 / 0.16); border: 1px solid rgb(16 185 129 / 0.35); }
     .acc-card.acc-child[data-perf="down"] { background-color: rgb(244 63 94 / 0.16); border: 1px solid rgb(244 63 94 / 0.35); }
+    #totalAccountsDropdown > div > .acc-kids { max-width: none !important; width: 100%; }
     .acc-card.acc-child > .spark { top: 2.3rem; bottom: 0.5rem; width: 42%; right: 0.6rem; }
     .acc-card.acc-child:has(> .spark) .acc-bal, .acc-card.acc-child:has(> .spark) [id^="sub-"], .acc-card.acc-child:has(> .spark) .acc-trend { max-width: 54%; }
     .acc-card.t-savings::after, .acc-card.t-investment::after, .acc-card.sym-btc::after { display: none; }
@@ -4142,7 +4143,19 @@
         const id = 'card-' + acc.id;
         const card = document.getElementById(id); if (!card) return;
         let box = card.querySelector(':scope > .spark');
-        const pts = days.map(function(d) { return valueOf(d, acc); }).filter(function(v) { return isFinite(v); });
+        const kidsS = acc.type === 'savings' ? accounts().filter(function(x) { const p = accParentOf(x); return p && p.id === acc.id; }) : [];
+        const valFn = !kidsS.length ? valueOf : function(d, a) {
+          const own = valueOf(d, a);
+          if (isFinite(own)) return own + kidsS.reduce(function(t, k) { const v = valueOf(d, k); return t + (isFinite(v) ? v : 0); }, 0);
+          if (a.slot === 'myinvestor' && d.myinvestor !== undefined && kidsS.every(function(k) { return SLOT_FUNDS.indexOf(k.slot) !== -1; })) return parseFloat(d.myinvestor);
+          return NaN;
+        };
+        const pts = days.map(function(d) { return valFn(d, acc); }).filter(function(v) { return isFinite(v); });
+        if (kidsS.length && pts.length) {
+          const lk = dayKeys.filter(function(k) { return isFinite(valFn(byDay[k], acc)); }).pop();
+          const liveS = accountValue(acc) + kidsS.reduce(function(t, k) { return t + accountValue(k); }, 0);
+          if (lk === dateKey(new Date())) pts[pts.length - 1] = liveS; else pts.push(liveS);
+        }
         if (acc.type === 'investment' && pts.length) {
           // La última foto puede ser antigua: se añade el valor de hoy para que el gráfico llegue al presente
           const lastKey = dayKeys.filter(function(k) { return isFinite(valueOf(byDay[k], acc)); }).pop();
@@ -5682,7 +5695,7 @@
       const sub = mkEl('p', 'text-[10px] sm:text-[11px] text-slate-300 mt-0.5 truncate'); sub.id = 'sub-' + a.id;
       top.appendChild(sub);
       card.appendChild(top);
-      if (a.type !== 'savings') {
+      if (a.type !== 'savings' || (kids && kids.length)) {
         const tw = mkEl('div', 'mt-1.5');
         const tr = mkEl('span', 'acc-trend inline-block max-w-full truncate text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white/10 text-slate-200', '+0,00 € (0,00%)'); tr.id = 'trend-' + a.id;
         tw.appendChild(tr); card.appendChild(tw);
@@ -6613,6 +6626,18 @@
           sinceIds.push(tid);
         } else if (a.type === 'investment') {
           setTrendBadge(tid, a.value || 0, (a.cost || 0) > 0 ? a.cost : null, 'Sin coste registrado', cid);
+        } else if (a.type === 'savings') {
+          const kidsL = accounts().filter(function(x) { const p = accParentOf(x); return p && p.id === a.id; });
+          if (kidsL.length) {
+            const cur = accountValue(a) + kidsL.reduce(function(t, k) { return t + accountValue(k); }, 0);
+            let base = null;
+            if (baseline) {
+              if (baseline.by && baseline.by[a.id] !== undefined) base = parseFloat(baseline.by[a.id]) + kidsL.reduce(function(t, k) { return t + (parseFloat(baseline.by[k.id]) || 0); }, 0);
+              else if (a.slot === 'myinvestor' && baseline.myinvestor !== undefined && kidsL.every(function(k) { return SLOT_FUNDS.indexOf(k.slot) !== -1; })) base = parseFloat(baseline.myinvestor);
+            }
+            setTrendBadge(tid, cur, base, '+0,00 € (0,00%)', cid);
+            sinceIds.push(tid);
+          }
         }
       });
       sinceIds.forEach(function(id) {
