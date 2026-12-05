@@ -6658,14 +6658,10 @@
         } else if (a.type === 'savings') {
           const kidsL = accounts().filter(function(x) { const p = accParentOf(x); return p && p.id === a.id; });
           if (kidsL.length) {
-            const cur = accountValue(a) + kidsL.reduce(function(t, k) { return t + accountValue(k); }, 0);
-            let base = null;
-            if (baseline) {
-              if (baseline.by && baseline.by[a.id] !== undefined) base = parseFloat(baseline.by[a.id]) + kidsL.reduce(function(t, k) { return t + (parseFloat(baseline.by[k.id]) || 0); }, 0);
-              else if (a.slot === 'myinvestor' && baseline.myinvestor !== undefined) base = parseFloat(baseline.myinvestor);
-            }
-            setTrendBadge(tid, cur, base, '+0,00 € (0,00%)', cid);
-            sinceIds.push(tid);
+            // Rentabilidad real de las inversiones de la cuenta: valor actual frente a lo aportado (coste)
+            const kv = kidsL.reduce(function(t, k) { return t + (k.value || 0); }, 0);
+            const kc = kidsL.reduce(function(t, k) { return t + (k.cost || 0); }, 0);
+            setTrendBadge(tid, kv, kc > 0 ? kc : null, 'Sin coste registrado', cid);
           }
         }
       });
