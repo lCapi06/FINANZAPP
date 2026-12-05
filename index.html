@@ -1658,6 +1658,12 @@
     function ghRepo() { try { return (localStorage.getItem(GH_REPO_KEY) || '').trim(); } catch (e) { return ''; } }
     const GITHUB_FILE = 'data.json';
 
+    function ghHint(status) {
+      if (status === 401) return 'GitHub rechaza el token (401): está mal copiado, caducado o revocado. Genera uno nuevo.';
+      if (status === 403) return 'El token no tiene permiso (403): en Permissions → Contents debe ser "Read and write" y el repositorio debe estar seleccionado en el token.';
+      if (status === 404) return 'No se encuentra ' + ghOwner() + '/' + ghRepo() + ' (404): revisa usuario y nombre del repositorio, y que el token tenga acceso a ese repositorio.';
+      return '';
+    }
     function hasSyncConfig() { return !!(getGitHubToken() && ghOwner() && ghRepo()); }
     function getGitHubToken() {
       return localStorage.getItem('mi_patrimonio_gh_token') || '';
@@ -3174,7 +3180,11 @@
           showToast('No se encuentra el repositorio ' + ghRepo() + ' con este token. Comprueba que el token tiene acceso a él (⚙️).', 'error');
           return false;
         }
-        if (!response.ok) throw new Error('Error HTTP: ' + response.status);
+        if (!response.ok) {
+          const h = ghHint(response.status);
+          if (h) { setSyncStatus('⚠️ Token o repo incorrecto (' + response.status + ')', 'error'); showToast(h, 'error'); return false; }
+          throw new Error('Error HTTP: ' + response.status);
+        }
 
         const data = await response.json();
         const cloudState = await cloudDecode(data.content);
@@ -3240,7 +3250,7 @@
         console.warn('No se pudo leer de GitHub:', err);
         const pm = passErrorMsg(err);
         if (pm) { setSyncStatus('🔐 Contraseña necesaria', 'error'); showToast(pm, 'error'); }
-        else setSyncStatus('⚠️ Sin conexión nube', 'error');
+        else { setSyncStatus('⚠️ Sin conexión nube', 'error'); if (err && err.message) showToast('No se pudo leer de GitHub: ' + err.message, 'error'); }
       }
       return false;
     }
@@ -3968,7 +3978,7 @@
           }
         }
 
-        if (!putRes.ok) throw new Error('Error al subir: ' + putRes.status);
+        if (!putRes.ok) { const h = ghHint(putRes.status); const er = new Error('Error al subir: ' + putRes.status); er.hint = h; throw er; }
 
         const putData = await putRes.json();
         currentFileSha = putData.content.sha;
@@ -3989,7 +3999,8 @@
         const pm = passErrorMsg(err);
         if (pm) showToast(pm, 'error');
         else if (err && err.message === 'BACKUPFAIL') showToast('No se pudo guardar la copia de seguridad previa en la nube, así que no se ha subido nada para no pisar tus datos. Se reintentará.', 'error');
-        else if (isManual) showToast('Error al guardar en GitHub. Revisa tu token o tu conexión.', 'error');
+        else if (err && err.hint) showToast(err.hint, 'error');
+        else showToast('Error al guardar en GitHub (' + ((err && err.message) || 'sin conexión') + ').', 'error');
       } finally {
         isSyncing = false;
         if (btn) btn.innerHTML = '☁️';
@@ -5694,7 +5705,9 @@
         try { applyCardColors(); } catch (e) {}
       }
       list.forEach(function(a) {
-        const bal = document.getElementById('bal-' + a.id); if (bal) bal.textContent = fmtEuro2(accountValue(a));
+        const kidsList = a.type === 'investment' ? [] : list.filter(function(x) { const p = accParentOf(x); return p && p.id === a.id; });
+        const kidsSum = kidsList.reduce(function(t, k) { return t + accountValue(k); }, 0);
+        const bal = document.getElementById('bal-' + a.id); if (bal) bal.textContent = fmtEuro2(accountValue(a) + kidsSum);
         const sub = document.getElementById('sub-' + a.id); if (!sub) return;
         if (a.type === 'investment') {
           const units = a.units || 0;
@@ -5702,8 +5715,9 @@
           const p = a.price > 0 ? (a.priceSource === 'coinbase' ? 'Precio ' : 'VL ') + a.price.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + ' €' : '';
           sub.innerHTML = pv(u) + (p ? ' | ' + pv(p) : '');
         } else {
-          const nk = list.filter(function(x) { const p = accParentOf(x); return p && p.id === a.id; }).length;
-          sub.textContent = ((a.institution || '') || ACCOUNT_TYPES[a.type].label) + (nk ? ' · ' + nk + (nk === 1 ? ' inversión' : ' inversiones') : '');
+          const nk = kidsList.length;
+          if (nk) sub.innerHTML = pv('Efectivo ' + fmtEuro2(accountValue(a))) + ' · ' + pv(fmtEuro2(kidsSum)) + ' en ' + nk + (nk === 1 ? ' inversión' : ' inversiones');
+          else sub.textContent = (a.institution || '') || ACCOUNT_TYPES[a.type].label;
         }
       });
     }
