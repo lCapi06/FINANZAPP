@@ -5215,6 +5215,9 @@
       if (!refAcc) {
         return { ok: false, message: 'Atajo no registrado: la cuenta "' + autoAccount + '" no existe. Cuentas disponibles: ' + (accounts().map(function(x) { return x.name; }).join(', ') || 'ninguna todavía') + '.' };
       }
+      if (refAcc.type === 'investment' || (autoType === 'transfer' && refDest && refDest.type === 'investment')) {
+        return { ok: false, message: 'Atajo no registrado: las inversiones (fondos, Bitcoin…) se compran desde la app, con el botón ➕ de su tarjeta.' };
+      }
       const accId = refAcc.id, destId = refDest ? refDest.id : '';
       if (autoType === 'transfer') {
         if (!refDest) {
