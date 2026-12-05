@@ -4116,6 +4116,24 @@
 
 
     // ===== Mini-gráficos de 30 días en las tarjetas de cuentas =====
+    // Valores de todas las cuentas al empezar cada uno de los últimos 30 días (6 puntos), deshaciendo movimientos
+    let sparkFbCache = null;
+    function sparkFallback() {
+      const key = (state.transactions || []).length + '|' + allAccounts().length + '|' + dateKey(new Date());
+      if (sparkFbCache && sparkFbCache.key === key) return sparkFbCache.val;
+      let val = null;
+      try {
+        const now = new Date(), vecs = [];
+        for (let i = 30; i >= 6; i -= 6) {
+          const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+          vecs.push(snapshotAtStartOf(d, function() { const o = {}; allAccounts().forEach(function(a) { o[a.id] = accountValue(a); }); return o; }));
+        }
+        const f = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 30);
+        val = { vecs: vecs, label: pad2(f.getDate()) + '/' + pad2(f.getMonth() + 1) };
+      } catch (e) { val = null; }
+      sparkFbCache = { key: key, val: val };
+      return val;
+    }
     function renderSparklines() {
       const LEGACY_SPARK = { bbva: 'bbva', trade_republic_liq: 'trade_republic_liq', trade_republic_btc: 'trade_republic_btc' };
       const valueOf = function(d, a) {
@@ -4147,16 +4165,27 @@
         const valFn = !kidsS.length ? valueOf : function(d, a) {
           const own = valueOf(d, a);
           if (isFinite(own)) return own + kidsS.reduce(function(t, k) { const v = valueOf(d, k); return t + (isFinite(v) ? v : 0); }, 0);
-          if (a.slot === 'myinvestor' && d.myinvestor !== undefined && kidsS.every(function(k) { return SLOT_FUNDS.indexOf(k.slot) !== -1; })) return parseFloat(d.myinvestor);
+          if (a.slot === 'myinvestor' && d.myinvestor !== undefined) return parseFloat(d.myinvestor);
           return NaN;
         };
-        const pts = days.map(function(d) { return valFn(d, acc); }).filter(function(v) { return isFinite(v); });
-        if (kidsS.length && pts.length) {
+        let pts = days.map(function(d) { return valFn(d, acc); }).filter(function(v) { return isFinite(v); });
+        let fbLbl = '';
+        if (pts.length < 2) {
+          // Sin fotos suficientes (cuenta nueva o sin histórico): se reconstruye con los movimientos de los últimos 30 días
+          const fb = sparkFallback();
+          if (fb) {
+            const members = [acc.id].concat(kidsS.map(function(k) { return k.id; }));
+            pts = fb.vecs.map(function(v) { return members.reduce(function(t, id) { return t + (v[id] || 0); }, 0); });
+            pts.push(members.reduce(function(t, id) { return t + accBalance(id); }, 0));
+            fbLbl = fb.label;
+          }
+        }
+        if (!fbLbl && kidsS.length && pts.length) {
           const lk = dayKeys.filter(function(k) { return isFinite(valFn(byDay[k], acc)); }).pop();
           const liveS = accountValue(acc) + kidsS.reduce(function(t, k) { return t + accountValue(k); }, 0);
           if (lk === dateKey(new Date())) pts[pts.length - 1] = liveS; else pts.push(liveS);
         }
-        if (acc.type === 'investment' && pts.length) {
+        if (!fbLbl && acc.type === 'investment' && pts.length) {
           // La última foto puede ser antigua: se añade el valor de hoy para que el gráfico llegue al presente
           const lastKey = dayKeys.filter(function(k) { return isFinite(valueOf(byDay[k], acc)); }).pop();
           const live = accountValue(acc);
@@ -4172,7 +4201,7 @@
         const gid = 'spg' + id;
         const chg = pts[0] ? ((pts[pts.length - 1] - pts[0]) / Math.abs(pts[0]) * 100) : 0;
         const ax = function(v) { const a = Math.abs(v); return a >= 1000 ? (v / 1000).toFixed(a >= 10000 ? 0 : 1).replace('.', ',') + 'k' : String(Math.round(v)); };
-        const shortD = dayKeys[0] ? dayKeys[0].slice(8, 10) + '/' + dayKeys[0].slice(5, 7) : '';
+        const shortD = fbLbl || (dayKeys[0] ? dayKeys[0].slice(8, 10) + '/' + dayKeys[0].slice(5, 7) : '');
         box.innerHTML = '<div class="sp-grid"><div class="sp-y"><span>' + ax(max) + '</span><span>' + ax(min) + '</span></div>' +
           '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" fill="none" aria-hidden="true"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + col + '" stop-opacity="0.35"/><stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient></defs>' +
           '<line x1="0" y1="' + (H / 2) + '" x2="' + W + '" y2="' + (H / 2) + '" stroke="rgb(203 213 225)" stroke-opacity="0.18" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>' +
@@ -6633,7 +6662,7 @@
             let base = null;
             if (baseline) {
               if (baseline.by && baseline.by[a.id] !== undefined) base = parseFloat(baseline.by[a.id]) + kidsL.reduce(function(t, k) { return t + (parseFloat(baseline.by[k.id]) || 0); }, 0);
-              else if (a.slot === 'myinvestor' && baseline.myinvestor !== undefined && kidsL.every(function(k) { return SLOT_FUNDS.indexOf(k.slot) !== -1; })) base = parseFloat(baseline.myinvestor);
+              else if (a.slot === 'myinvestor' && baseline.myinvestor !== undefined) base = parseFloat(baseline.myinvestor);
             }
             setTrendBadge(tid, cur, base, '+0,00 € (0,00%)', cid);
             sinceIds.push(tid);
