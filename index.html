@@ -193,6 +193,11 @@
     .acc-card:has(> .acc-kids:not(.hidden)) > .spark { display: none; }
     .acc-card.acc-child::after, .acc-card.acc-child::before { display: none; }
     .acc-card.acc-child { background-image: none; background-color: rgb(255 255 255 / 0.06); box-shadow: none; }
+    .acc-card.acc-child[data-perf="up"] { background-color: rgb(16 185 129 / 0.16); border: 1px solid rgb(16 185 129 / 0.35); }
+    .acc-card.acc-child[data-perf="down"] { background-color: rgb(244 63 94 / 0.16); border: 1px solid rgb(244 63 94 / 0.35); }
+    .acc-card.acc-child > .spark { top: 2.3rem; bottom: 0.5rem; width: 42%; right: 0.6rem; }
+    .acc-card.acc-child:has(> .spark) .acc-bal, .acc-card.acc-child:has(> .spark) [id^="sub-"], .acc-card.acc-child:has(> .spark) .acc-trend { max-width: 54%; }
+    .acc-card.t-savings::after, .acc-card.t-investment::after, .acc-card.sym-btc::after { display: none; }
     .evo-r { background: rgb(255 255 255 / 0.08); color: #cbd5e1; border: 1px solid rgb(255 255 255 / 0.12); }
     .evo-r.on { background: rgb(var(--ac-500) / 0.55); color: #fff; border-color: rgb(var(--ac-400) / 0.8); }
     /* Barra de pestañas: indicador que se desliza */
@@ -4114,22 +4119,36 @@
       const LEGACY_SPARK = { bbva: 'bbva', trade_republic_liq: 'trade_republic_liq', trade_republic_btc: 'trade_republic_btc' };
       const valueOf = function(d, a) {
         if (d.by && d.by[a.id] !== undefined) return parseFloat(d.by[a.id]);
+        if (a.type === 'investment' && a.slot) {
+          if (d[a.slot] !== undefined && SLOT_FUNDS.indexOf(a.slot) !== -1) return parseFloat(d[a.slot]);
+          if (d.funds && d.funds[a.slot] !== undefined) return parseFloat(d.funds[a.slot]);
+        }
         return LEGACY_SPARK[a.slot] ? parseFloat(d[LEGACY_SPARK[a.slot]]) : NaN;
       };
-      // Último año: fotos mensuales + diarias, una por día
+      // Último año: fotos mensuales, de fondos y diarias, una por día (se combinan las de un mismo día)
       const cutoff = dateKey(new Date(Date.now() - 365 * 86400000));
       const byDay = {};
-      (state.monthlySnapshots || []).forEach(function(m) { const k = dateKey(new Date(m.date)); if (k >= cutoff) byDay[k] = m; });
-      (state.dailySnapshots || []).forEach(function(d) { if (d.d >= cutoff) byDay[d.d] = d; });
+      const put = function(k, x) {
+        const prev = byDay[k];
+        byDay[k] = prev ? Object.assign({}, prev, x, { by: Object.assign({}, prev.by || {}, x.by || {}) }) : x;
+      };
+      (state.monthlySnapshots || []).forEach(function(m) { const k = dateKey(new Date(m.date)); if (k >= cutoff) put(k, m); });
+      (state.fundSnapshots || []).forEach(function(m) { const k = dateKey(new Date(m.date)); if (k >= cutoff) put(k, m); });
+      (state.dailySnapshots || []).forEach(function(d) { if (d.d >= cutoff) put(d.d, d); });
       const dayKeys = Object.keys(byDay).sort();
       const days = dayKeys.map(function(k) { return byDay[k]; });
       const sinceTxt = dayKeys.length ? dayKeys[0].slice(8, 10) + '/' + dayKeys[0].slice(5, 7) + '/' + dayKeys[0].slice(2, 4) : '';
       accounts().forEach(function(acc) {
         const id = 'card-' + acc.id;
         const card = document.getElementById(id); if (!card) return;
-        if (card.classList.contains('acc-child')) return;
         let box = card.querySelector(':scope > .spark');
         const pts = days.map(function(d) { return valueOf(d, acc); }).filter(function(v) { return isFinite(v); });
+        if (acc.type === 'investment' && pts.length) {
+          // La última foto puede ser antigua: se añade el valor de hoy para que el gráfico llegue al presente
+          const lastKey = dayKeys.filter(function(k) { return isFinite(valueOf(byDay[k], acc)); }).pop();
+          const live = accountValue(acc);
+          if (lastKey === dateKey(new Date())) pts[pts.length - 1] = live; else pts.push(live);
+        }
         if (pts.length < 2 || document.documentElement.classList.contains('no-spark')) { if (box) box.remove(); return; }
         if (!box) { box = document.createElement('div'); box.className = 'spark'; card.appendChild(box); }
         const min = Math.min.apply(null, pts), max = Math.max.apply(null, pts), rng = (max - min) || 1;
