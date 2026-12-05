@@ -8045,7 +8045,7 @@
         if (accParentOf(a)) return;
         const ks = kids[a.id] || [];
         const value = round2(accountValue(a) + ks.reduce(function(t, k) { return t + accountValue(k); }, 0));
-        const label = ks.length === 0 ? a.name : (ks.length === 1 ? ks[0].name : (a.institution || a.name));
+        const label = a.name; // el gráfico muestra las cuentas (tarjetas), no lo que hay dentro de ellas
         out.push({ label: label, value: value, ids: [a.id].concat(ks.map(function(k) { return k.id; })) });
       });
       return out;
