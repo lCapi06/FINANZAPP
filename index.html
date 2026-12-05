@@ -3128,6 +3128,22 @@
           ACCOUNT_NUM_FIELDS.forEach(function(k) {
             if (b[k] !== undefined || l[k] !== undefined || c[k] !== undefined) r[k] = mergeNum(b[k], l[k], c[k]);
           });
+          if ((r.type || c.type || l.type) === 'investment') {
+            // El valor de una inversión es participaciones × precio: no se suma como un saldo (si los dos dispositivos
+            // actualizan el precio, sumar los cambios descuadra el valor). Gana el precio más reciente.
+            const lp = parseFloat(l.price) || 0, cp = parseFloat(c.price) || 0, bp = parseFloat(b.price) || 0;
+            let price = preferLocal ? (lp || cp) : (cp || lp);
+            if (lp !== cp) {
+              const ld = String(l.priceDate || ''), cd = String(c.priceDate || '');
+              if (ld > cd) price = lp; else if (cd > ld) price = cp;
+              else if (Math.abs(lp - bp) < 1e-9) price = cp; else if (Math.abs(cp - bp) < 1e-9) price = lp;
+            }
+            if (price > 0) {
+              r.price = price;
+              if ((l.priceDate || '') > (c.priceDate || '')) r.priceDate = l.priceDate; else if (c.priceDate) r.priceDate = c.priceDate;
+              r.value = Math.round((parseFloat(r.units) || 0) * price * 100) / 100;
+            }
+          }
           return r;
         });
         out.accountList.sort(function(x, y) { return (x.order || 0) - (y.order || 0); });
@@ -3790,7 +3806,7 @@
 
     function renderAccountsManager() {
       const box = document.getElementById('accountsManagerList');
-      if (!box || box.offsetParent === null) return;
+      if (!box) return;
       box.textContent = '';
       const list = allAccounts().slice().sort(function(x, y) { return (x.order || 0) - (y.order || 0); });
       const active = list.filter(function(a) { return !a.archived; });
@@ -5201,7 +5217,9 @@
 
       window.history.replaceState({}, document.title, window.location.pathname);
 
-      const refAcc = resolveAccountRef(autoAccount), refDest = resolveAccountRef(autoDestination);
+      // Forma antigua: un traspaso al «Bitcoin» de los atajos antiguos iba al apartado de Bitcoin
+      const destRaw = /^trade_republic_btc$/i.test(autoDestination) && autoType === 'transfer' ? 'btc_cash' : autoDestination;
+      const refAcc = resolveAccountRef(autoAccount), refDest = resolveAccountRef(destRaw);
       const validAccounts = refAcc ? [refAcc.id] : [];
       const names = {};
       allAccounts().forEach(function(x) { names[x.id] = x.name; });
@@ -5668,7 +5686,8 @@
         const cur = sel.value;
         sel.textContent = '';
         if (d[1]) { const o = document.createElement('option'); o.value = 'all'; o.textContent = 'Todas las Cuentas'; sel.appendChild(o); }
-        live.forEach(function(a) { const o = document.createElement('option'); o.value = a.id; o.textContent = a.name; sel.appendChild(o); });
+        // En el formulario de movimientos solo cuentas de dinero: las inversiones se compran con ➕ (así se registran participaciones y coste)
+        live.filter(function(a) { return d[1] || a.type !== 'investment'; }).forEach(function(a) { const o = document.createElement('option'); o.value = a.id; o.textContent = a.name; sel.appendChild(o); });
         if (d[1]) allAccounts().filter(function(a) { return a.archived; }).forEach(function(a) {
           const o = document.createElement('option'); o.value = a.id; o.textContent = a.name + ' (archivada)'; sel.appendChild(o);
         });
@@ -7353,7 +7372,7 @@
     }
     function renderInitialBalances() {
       const box = document.getElementById('initialBalancesList');
-      if (!box || box.offsetParent === null) return;
+      if (!box) return;
       const first = firstSnapshot();
       const sig = JSON.stringify([accounts().map(function(a) { return [a.id, a.name, a.type]; }), first ? first.id : 0]);
       if (box.dataset.sig === sig) return;
@@ -7376,7 +7395,7 @@
     }
     function renderInvestInfo() {
       const box = document.getElementById('investInfoList');
-      if (!box || box.offsetParent === null) return;
+      if (!box) return;
       box.textContent = '';
       const invs = accounts('investment');
       if (!invs.length) { box.appendChild(mkEl('p', 'col-span-full text-xs text-slate-500', 'Aquí aparecerán tus inversiones cuando las crees.')); return; }
