@@ -27,6 +27,12 @@
       purple:  { n: 'Púrpura',  c: ['250 245 255','243 232 255','233 213 255','216 180 254','192 132 252','168 85 247','147 51 234','126 34 206','107 33 168','88 28 135','59 7 100'] },
       fuchsia: { n: 'Fucsia',   c: ['253 244 255','250 232 255','245 208 254','240 171 252','232 121 249','217 70 239','192 38 211','162 28 175','134 25 143','112 26 117','74 4 78'] },
       orange:  { n: 'Naranja',  c: ['255 247 237','255 237 213','254 215 170','253 186 116','251 146 60','249 115 22','234 88 12','194 65 12','154 52 18','124 45 18','67 20 7'] },
+      red:     { n: 'Rojo',     c: ['254 242 242','254 226 226','254 202 202','252 165 165','248 113 113','239 68 68','220 38 38','185 28 28','153 27 27','127 29 29','69 10 10'] },
+      pink:    { n: 'Rosado',   c: ['253 242 248','252 231 243','251 207 232','249 168 212','244 114 182','236 72 153','219 39 119','190 24 93','157 23 77','131 24 67','80 7 36'] },
+      yellow:  { n: 'Amarillo', c: ['254 252 232','254 249 195','254 240 138','253 224 71','250 204 21','234 179 8','202 138 4','161 98 7','133 77 14','113 63 18','66 32 6'] },
+      green:   { n: 'Verde',    c: ['240 253 244','220 252 231','187 247 208','134 239 172','74 222 128','34 197 94','22 163 74','21 128 61','22 101 52','20 83 45','5 46 22'] },
+      slate:   { n: 'Grafito',  c: ['248 250 252','241 245 249','226 232 240','203 213 225','148 163 184','100 116 139','71 85 105','51 65 85','30 41 59','15 23 42','2 6 23'] },
+      stone:   { n: 'Arena',    c: ['250 250 249','245 245 244','231 229 228','214 211 209','168 162 158','120 113 108','87 83 78','68 64 60','41 37 36','28 25 23','12 10 9'] },
       lime:    { n: 'Lima',     c: ['247 254 231','236 252 203','217 249 157','190 242 100','163 230 53','132 204 22','101 163 13','77 124 15','63 98 18','54 83 20','26 46 5'] }
     };
     var ACCENT_SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
@@ -331,6 +337,23 @@
     #weeklyPill.down { background: rgb(16 185 129 / 0.12); border-color: rgb(16 185 129 / 0.35); color: #047857; }
     html.dark #weeklyPill.down { color: #6ee7b7; }
     /* Selector de acento */
+    /* Menú de acciones: a pantalla completa al abrirlo */
+    html.am-open { overflow: hidden; }
+    #headerActionsMenu:not(.hidden) { position: fixed !important; inset: 0; width: auto !important; margin: 0 !important; border-radius: 0 !important; border: 0 !important; overflow-y: auto; -webkit-overflow-scrolling: touch; z-index: 120; padding: calc(env(safe-area-inset-top) + 0.75rem) 1rem calc(env(safe-area-inset-bottom) + 1.5rem) !important; box-shadow: none; }
+    #headerActionsMenu:not(.hidden), #headerActionsMenu:not(.hidden) * { box-sizing: border-box; }
+    #headerActionsMenu:not(.hidden) { background: #ffffff; }
+    html.dark #headerActionsMenu:not(.hidden) { background: #0b1220; }
+    #headerActionsMenu:not(.hidden) > * { max-width: 42rem; margin-left: auto; margin-right: auto; }
+    #headerActionsMenu:not(.hidden) > * + * { margin-top: 0.6rem; }
+    #headerActionsMenu:not(.hidden) > button, #headerActionsMenu:not(.hidden) > label { display: block; width: 100%; text-align: left; font-size: 1rem; padding: 0.95rem 1.1rem; }
+    #headerActionsMenu:not(.hidden) .flex.gap-2 { flex-wrap: wrap; }
+    #headerActionsMenu:not(.hidden) .flex.gap-2:not(#accentPicker) > button { min-width: 8rem; font-size: 0.9rem; padding: 0.8rem 0.6rem; }
+    #headerActionsMenu:not(.hidden) .accent-dot { width: 2.6rem; height: 2.6rem; }
+    #headerActionsMenu:not(.hidden) #accentPicker { gap: 0.75rem; }
+    #headerActionsMenu .am-head { display: none; }
+    #headerActionsMenu:not(.hidden) .am-head { display: flex; align-items: center; justify-content: space-between; padding: 0.25rem 0.25rem 0.5rem; }
+    #headerActionsMenu .am-head b { font-size: 1.15rem; }
+    #headerActionsMenu .am-close { width: 2.6rem; height: 2.6rem; border-radius: 999px; font-size: 1.2rem; font-weight: 800; background: rgb(148 163 184 / 0.2); }
     .accent-dot { width: 2rem; height: 2rem; border-radius: 999px; border: 2px solid transparent; box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.35); }
     .accent-dot[aria-pressed="true"] { border-color: #fff; outline: 2px solid rgb(var(--ac-500)); }
 
@@ -365,9 +388,10 @@
         box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
       }
       .dark #tabBar { background: #0f172a; border-top-color: #1e293b; }
-      #tabBar nav { padding: 0 !important; gap: 0.25rem; overflow: visible; }
+      #tabBar nav { padding: 0 !important; gap: 0.25rem; overflow-x: auto; overflow-y: hidden; justify-content: flex-start !important; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+      #tabBar nav::-webkit-scrollbar { display: none; }
       #tabBar .tab-btn {
-        flex: 1 1 0; flex-direction: column; justify-content: center;
+        flex: 1 0 auto; min-width: 4.6rem; scroll-snap-align: center; flex-direction: column; justify-content: center;
         gap: 0 !important; padding: 0.6rem 0.25rem !important;
         font-size: 11px !important; line-height: 1.2;
       }
@@ -528,6 +552,7 @@
             <span>⚡ Acciones</span> <span>▾</span>
           </button>
           <div id="headerActionsMenu" class="hidden absolute right-0 mt-2 w-56 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl z-50 p-1.5 space-y-1">
+            <div class="am-head"><b>⚡ Acciones</b><button type="button" class="am-close" onclick="toggleHeaderActionsMenu(); event.stopPropagation();" aria-label="Cerrar">✕</button></div>
             <button onclick="showVersions(); toggleHeaderActionsMenu();" class="w-full text-left px-3 py-2 text-xs font-semibold bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-2">
               🕘 Versiones anteriores
             </button>
@@ -588,14 +613,17 @@
         <button onclick="switchTab('movimientos')" id="tab-btn-movimientos" class="tab-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition whitespace-nowrap text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1">
           <span><svg class="ico" aria-hidden="true"><use href="#i-swap"/></svg></span> Movimientos
         </button>
-        <button onclick="switchTab('historicos')" id="tab-btn-historicos" class="tab-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition whitespace-nowrap text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1">
-          <span><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></span> Más
+        <button onclick="switchTab('inversiones')" id="tab-btn-inversiones" class="tab-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition whitespace-nowrap text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1 shrink-0">
+          <span><svg class="ico" aria-hidden="true"><use href="#i-trend"/></svg></span> Inversiones
         </button>
-        <button onclick="switchTab('logros')" id="tab-btn-logros" class="tab-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition whitespace-nowrap text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1">
-          <span><svg class="ico" aria-hidden="true"><use href="#i-trophy"/></svg></span> Logros
+        <button onclick="switchTab('cuentas')" id="tab-btn-cuentas" class="tab-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition whitespace-nowrap text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1 shrink-0">
+          <span><svg class="ico" aria-hidden="true"><use href="#i-banknote"/></svg></span> Cuentas
         </button>
-        <button onclick="switchTab('herramientas')" id="tab-btn-herramientas" class="tab-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition whitespace-nowrap text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1">
-          <span><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg></span> Libertad
+        <button onclick="switchTab('historicos')" id="tab-btn-historicos" class="tab-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition whitespace-nowrap text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1 shrink-0">
+          <span><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg></span> Ajustes
+        </button>
+        <button onclick="switchTab('herramientas')" id="tab-btn-herramientas" class="tab-btn px-3 py-1.5 text-xs font-semibold rounded-xl transition whitespace-nowrap text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1 shrink-0">
+          <span><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg></span> Simuladores
         </button>
       </nav>
     </div>
@@ -792,24 +820,6 @@
     </div>
 
     <!-- ==================== PESTAÑA 2: MES ==================== -->
-    <!-- ==================== PESTAÑA: LOGROS ==================== -->
-    <div id="tab-logros" class="tab-content hidden space-y-6">
-      <!-- Racha de ahorro e insignias -->
-      <section id="badgesCard" class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
-        <h3 class="tw-title text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">🔥 Racha de ahorro</h3>
-        <div class="mt-2 flex items-center gap-3">
-          <div id="streakNum" class="streak-num pv">0</div>
-          <div class="min-w-0">
-            <p id="streakLabel" class="text-sm font-bold text-slate-800 dark:text-white"></p>
-            <p id="streakSub" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
-          </div>
-        </div>
-        <div id="streakDots" class="mt-2 flex gap-1 flex-wrap"></div>
-        <h3 class="tw-title mt-4 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">🏅 Insignias <span id="badgeCount" class="font-semibold normal-case tracking-normal"></span></h3>
-        <div id="badgeGrid" class="mt-2 grid grid-cols-4 gap-2"></div>
-      </section>
-    </div>
-
     <div id="tab-resumen" class="tab-content hidden space-y-6">
 
       <div id="monthBar" class="flex items-center justify-center gap-2">
@@ -1147,9 +1157,30 @@
     </div>
 
     <!-- ==================== PESTAÑA 4: MÁS (históricos y ajustes) ==================== -->
-    <div id="tab-historicos" class="tab-content hidden space-y-4">
+    <!-- ==================== PESTAÑA: INVERSIONES ==================== -->
+    <div id="tab-inversiones" class="tab-content hidden space-y-4">
 
-      <h2 class="text-[11px] font-bold uppercase tracking-widest text-slate-400 px-1">Históricos</h2>
+      <section id="cc-fundevo" data-cc="fundevo" class="cc bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
+        <button type="button" onclick="toggleCC(this)" aria-expanded="false" class="cc-head w-full flex items-center justify-between gap-3 text-left min-h-[48px] px-4 py-2">
+          <span class="min-w-0 text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate"><svg class="ico" aria-hidden="true"><use href="#i-trend"/></svg>Evolución por fondo indexado</span>
+          <span class="dd-arrow text-slate-400 bg-slate-100 dark:bg-slate-800" aria-label="Desplegar">▼</span>
+        </button>
+        <div class="cc-body hidden">
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm lg:col-span-3 transition-colors space-y-4">
+          <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">Evolución Histórica por Fondo Indexado</h3>
+          <div class="flex gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800" role="group" aria-label="Qué mostrar en el gráfico">
+            <button type="button" id="fundEvoBtn-value" onclick="setFundEvoMode('value')">Valor €</button>
+            <button type="button" id="fundEvoBtn-pct" onclick="setFundEvoMode('pct')">Rentab. %</button>
+            <button type="button" id="fundEvoBtn-gain" onclick="setFundEvoMode('gain')">Ganancia €</button>
+          </div>
+          <p id="fundEvoHint" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
+          <div class="h-64">
+            <canvas id="fundEvolutionChart"></canvas>
+          </div>
+        </div>
+        </div>
+      </section>
+
       <section id="rangeCard" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
         <button type="button" id="rangeToggle" onclick="toggleRangeCard()" aria-expanded="false" aria-controls="rangeBody" class="cc-head w-full flex items-center justify-between gap-3 text-left min-h-[48px] px-4 py-2">
           <span class="min-w-0 text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>Valores y rendimiento por periodo</span>
@@ -1188,6 +1219,95 @@
           </div>
         </div>
       </section>
+
+      <section class="bg-white dark:bg-slate-900 rounded-2xl border border-rose-500/50 shadow-sm transition-colors">
+        <div class="sec-head flex justify-between items-center gap-3 cursor-pointer select-none min-h-[48px] px-4 py-2" onclick="toggleSection('adjustFundsSection', 'toggleIconFunds')">
+          <span class="min-w-0 text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg>Información de inversiones</span>
+          <span id="toggleIconFunds" class="dd-arrow text-slate-400 bg-slate-100 dark:bg-slate-800" aria-label="Desplegar">▼</span>
+        </div>
+
+        <div id="adjustFundsSection" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 border-t border-slate-100 dark:border-slate-800">
+          <p class="col-span-full text-xs text-slate-500">Datos de solo lectura: lo que has invertido con tu dinero y el precio medio de compra de cada inversión. Se calculan solos con tus aportaciones (➕ Invertir o 📥 Importar aportaciones).</p>
+          <div id="investInfoList" class="col-span-full grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+      <section id="cc-fundhist" data-cc="fundhist" class="cc bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
+        <button type="button" onclick="toggleCC(this)" aria-expanded="false" class="cc-head w-full flex items-center justify-between gap-3 text-left min-h-[48px] px-4 py-2">
+          <span class="min-w-0 text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate"><svg class="ico" aria-hidden="true"><use href="#i-history"/></svg>Historial de fondos</span>
+          <span class="dd-arrow text-slate-400 bg-slate-100 dark:bg-slate-800" aria-label="Desplegar">▼</span>
+        </button>
+        <div class="cc-body hidden">
+      <section class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-rose-500/50 shadow-sm transition-colors">
+        <h3 class="cc-dup text-lg font-bold text-slate-900 dark:text-white mb-1">Historial de Fondos Indexados (Foto Mensual)</h3>
+        <p class="text-xs text-slate-500 mb-4">Registro mensual de la evolución de cada fondo indexado y el total de la cartera.</p>
+        <div class="max-h-[320px] overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-xl relative">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 uppercase text-xs sticky top-0 z-10 shadow-sm"><tr id="fundSnapHead"></tr></thead>
+            <tbody id="fundSnapshotsTable" class="divide-y divide-slate-100 dark:divide-slate-800">
+            </tbody>
+          </table>
+        </div>
+      </section>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ==================== PESTAÑA: CUENTAS ==================== -->
+    <div id="tab-cuentas" class="tab-content hidden space-y-4">
+
+      <section id="cc-accounts" data-cc="accounts" class="cc bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
+        <button type="button" onclick="toggleCC(this)" aria-expanded="false" class="cc-head w-full flex items-center justify-between gap-3 text-left min-h-[48px] px-4 py-2">
+          <span class="min-w-0 text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate"><svg class="ico" aria-hidden="true"><use href="#i-banknote"/></svg>Mis cuentas</span>
+          <span class="dd-arrow text-slate-400 bg-slate-100 dark:bg-slate-800" aria-label="Desplegar">▼</span>
+        </button>
+        <div class="cc-body hidden">
+          <div class="p-4 space-y-3">
+            <p class="text-[11px] text-slate-500">Tus cuentas, bancos e inversiones. Añade, edita o elimina cuando quieras.</p>
+            <button type="button" onclick="addAccount()" class="w-full py-2 bg-emerald-600 text-white font-semibold text-xs rounded-lg hover:bg-emerald-700 transition shadow-sm">➕ Añadir cuenta</button>
+            <div id="accountsManagerList"></div>
+            <p id="accountsManagerInfo" class="text-[11px] text-slate-500"></p>
+            <button type="button" onclick="downloadPreV8Backup()" class="w-full py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition">💾 Descargar copia previa a la migración</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="cc-balhist" data-cc="balhist" class="cc bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
+        <button type="button" onclick="toggleCC(this)" aria-expanded="false" class="cc-head w-full flex items-center justify-between gap-3 text-left min-h-[48px] px-4 py-2">
+          <span class="min-w-0 text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate"><svg class="ico" aria-hidden="true"><use href="#i-history"/></svg>Historial de saldos</span>
+          <span class="dd-arrow text-slate-400 bg-slate-100 dark:bg-slate-800" aria-label="Desplegar">▼</span>
+        </button>
+        <div class="cc-body hidden">
+      <section class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
+        <h3 class="cc-dup text-lg font-bold text-slate-900 dark:text-white mb-1">Historial de Saldos (Foto Mensual)</h3>
+        <p class="text-xs text-slate-500 mb-4">Registro inicial con el coste de adquisición de BTC y foto automática el día 1 de cada mes con el patrimonio en vivo de panel.</p>
+        <div class="max-h-[320px] overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-xl relative">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 uppercase text-xs sticky top-0 z-10 shadow-sm"><tr id="balanceSnapHead"></tr></thead>
+            <tbody id="balanceSnapshotsTable" class="divide-y divide-slate-100 dark:divide-slate-800">
+            </tbody>
+          </table>
+        </div>
+      </section>
+        </div>
+      </section>
+
+      <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
+        <div class="sec-head flex justify-between items-center gap-3 cursor-pointer select-none min-h-[48px] px-4 py-2" onclick="toggleSection('adjustGeneralSection', 'toggleIconGeneral')">
+          <span class="min-w-0 text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg>Saldos iniciales</span>
+          <span id="toggleIconGeneral" class="dd-arrow text-slate-400 bg-slate-100 dark:bg-slate-800" aria-label="Desplegar">▼</span>
+        </div>
+        
+        <div id="adjustGeneralSection" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 border-t border-slate-100 dark:border-slate-800">
+          <p class="col-span-full text-xs text-slate-500">Corrige solo el saldo con el que empezaste (la primera foto del historial). Al guardar eliges si el saldo actual cambia o no. No se crea ningún movimiento.</p>
+          <div id="initialBalancesList" class="col-span-full grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+    </div>
+
+    <div id="tab-historicos" class="tab-content hidden space-y-4">
 
       <section id="cc-emergency" data-cc="emergency" class="cc bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
         <button type="button" onclick="toggleCC(this)" aria-expanded="false" class="cc-head w-full flex items-center justify-between gap-3 text-left min-h-[48px] px-4 py-2">
@@ -1230,49 +1350,6 @@
         </div>
       </section>
 
-      <section id="cc-balhist" data-cc="balhist" class="cc bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
-        <button type="button" onclick="toggleCC(this)" aria-expanded="false" class="cc-head w-full flex items-center justify-between gap-3 text-left min-h-[48px] px-4 py-2">
-          <span class="min-w-0 text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate"><svg class="ico" aria-hidden="true"><use href="#i-history"/></svg>Historial de saldos</span>
-          <span class="dd-arrow text-slate-400 bg-slate-100 dark:bg-slate-800" aria-label="Desplegar">▼</span>
-        </button>
-        <div class="cc-body hidden">
-      <section class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
-        <h3 class="cc-dup text-lg font-bold text-slate-900 dark:text-white mb-1">Historial de Saldos (Foto Mensual)</h3>
-        <p class="text-xs text-slate-500 mb-4">Registro inicial con el coste de adquisición de BTC y foto automática el día 1 de cada mes con el patrimonio en vivo de panel.</p>
-        <div class="max-h-[320px] overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-xl relative">
-          <table class="w-full text-left text-sm">
-            <thead class="bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 uppercase text-xs sticky top-0 z-10 shadow-sm"><tr id="balanceSnapHead"></tr></thead>
-            <tbody id="balanceSnapshotsTable" class="divide-y divide-slate-100 dark:divide-slate-800">
-            </tbody>
-          </table>
-        </div>
-      </section>
-        </div>
-      </section>
-
-      <section id="cc-fundhist" data-cc="fundhist" class="cc bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
-        <button type="button" onclick="toggleCC(this)" aria-expanded="false" class="cc-head w-full flex items-center justify-between gap-3 text-left min-h-[48px] px-4 py-2">
-          <span class="min-w-0 text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate"><svg class="ico" aria-hidden="true"><use href="#i-history"/></svg>Historial de fondos</span>
-          <span class="dd-arrow text-slate-400 bg-slate-100 dark:bg-slate-800" aria-label="Desplegar">▼</span>
-        </button>
-        <div class="cc-body hidden">
-      <section class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-rose-500/50 shadow-sm transition-colors">
-        <h3 class="cc-dup text-lg font-bold text-slate-900 dark:text-white mb-1">Historial de Fondos Indexados (Foto Mensual)</h3>
-        <p class="text-xs text-slate-500 mb-4">Registro mensual de la evolución de cada fondo indexado y el total de la cartera.</p>
-        <div class="max-h-[320px] overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-xl relative">
-          <table class="w-full text-left text-sm">
-            <thead class="bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 uppercase text-xs sticky top-0 z-10 shadow-sm"><tr id="fundSnapHead"></tr></thead>
-            <tbody id="fundSnapshotsTable" class="divide-y divide-slate-100 dark:divide-slate-800">
-            </tbody>
-          </table>
-        </div>
-      </section>
-        </div>
-      </section>
-
-      
-
-      <h2 class="text-[11px] font-bold uppercase tracking-widest text-slate-400 px-1 pt-2">Ajustes</h2>
       <section id="cc-recurring" data-cc="recurring" class="cc bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
         <button type="button" onclick="toggleCC(this)" aria-expanded="false" class="cc-head w-full flex items-center justify-between gap-3 text-left min-h-[48px] px-4 py-2">
           <span class="min-w-0 text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate"><svg class="ico" aria-hidden="true"><use href="#i-repeat"/></svg>Gastos recurrentes</span>
@@ -1309,22 +1386,6 @@
           <!-- Generado por JS -->
         </div>
       </section>
-        </div>
-      </section>
-
-      <section id="cc-accounts" data-cc="accounts" class="cc bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
-        <button type="button" onclick="toggleCC(this)" aria-expanded="false" class="cc-head w-full flex items-center justify-between gap-3 text-left min-h-[48px] px-4 py-2">
-          <span class="min-w-0 text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate"><svg class="ico" aria-hidden="true"><use href="#i-banknote"/></svg>Mis cuentas</span>
-          <span class="dd-arrow text-slate-400 bg-slate-100 dark:bg-slate-800" aria-label="Desplegar">▼</span>
-        </button>
-        <div class="cc-body hidden">
-          <div class="p-4 space-y-3">
-            <p class="text-[11px] text-slate-500">Tus cuentas, bancos e inversiones. Añade, edita o elimina cuando quieras.</p>
-            <button type="button" onclick="addAccount()" class="w-full py-2 bg-emerald-600 text-white font-semibold text-xs rounded-lg hover:bg-emerald-700 transition shadow-sm">➕ Añadir cuenta</button>
-            <div id="accountsManagerList"></div>
-            <p id="accountsManagerInfo" class="text-[11px] text-slate-500"></p>
-            <button type="button" onclick="downloadPreV8Backup()" class="w-full py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition">💾 Descargar copia previa a la migración</button>
-          </div>
         </div>
       </section>
 
@@ -1365,55 +1426,10 @@
         </div>
       </section>
 
-      <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
-        <div class="sec-head flex justify-between items-center gap-3 cursor-pointer select-none min-h-[48px] px-4 py-2" onclick="toggleSection('adjustGeneralSection', 'toggleIconGeneral')">
-          <span class="min-w-0 text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg>Saldos iniciales</span>
-          <span id="toggleIconGeneral" class="dd-arrow text-slate-400 bg-slate-100 dark:bg-slate-800" aria-label="Desplegar">▼</span>
-        </div>
-        
-        <div id="adjustGeneralSection" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 border-t border-slate-100 dark:border-slate-800">
-          <p class="col-span-full text-xs text-slate-500">Corrige solo el saldo con el que empezaste (la primera foto del historial). Al guardar eliges si el saldo actual cambia o no. No se crea ningún movimiento.</p>
-          <div id="initialBalancesList" class="col-span-full grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
-        </div>
-      </section>
-
-      <section class="bg-white dark:bg-slate-900 rounded-2xl border border-rose-500/50 shadow-sm transition-colors">
-        <div class="sec-head flex justify-between items-center gap-3 cursor-pointer select-none min-h-[48px] px-4 py-2" onclick="toggleSection('adjustFundsSection', 'toggleIconFunds')">
-          <span class="min-w-0 text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate"><svg class="ico" aria-hidden="true"><use href="#i-sliders"/></svg>Información de inversiones</span>
-          <span id="toggleIconFunds" class="dd-arrow text-slate-400 bg-slate-100 dark:bg-slate-800" aria-label="Desplegar">▼</span>
-        </div>
-
-        <div id="adjustFundsSection" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 border-t border-slate-100 dark:border-slate-800">
-          <p class="col-span-full text-xs text-slate-500">Datos de solo lectura: lo que has invertido con tu dinero y el precio medio de compra de cada inversión. Se calculan solos con tus aportaciones (➕ Invertir o 📥 Importar aportaciones).</p>
-          <div id="investInfoList" class="col-span-full grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
-        </div>
-      </section>
-
     </div>
 
-    <!-- ==================== PESTAÑA 4: LIBERTAD ==================== -->
+    <!-- ==================== PESTAÑA: SIMULADORES ==================== -->
     <div id="tab-herramientas" class="tab-content hidden space-y-6">
-
-      <section id="cc-fundevo" data-cc="fundevo" class="cc bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm transition-colors">
-        <button type="button" onclick="toggleCC(this)" aria-expanded="false" class="cc-head w-full flex items-center justify-between gap-3 text-left min-h-[48px] px-4 py-2">
-          <span class="min-w-0 text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate"><svg class="ico" aria-hidden="true"><use href="#i-trend"/></svg>Evolución por fondo indexado</span>
-          <span class="dd-arrow text-slate-400 bg-slate-100 dark:bg-slate-800" aria-label="Desplegar">▼</span>
-        </button>
-        <div class="cc-body hidden">
-        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm lg:col-span-3 transition-colors space-y-4">
-          <h3 class="text-base font-bold text-slate-900 dark:text-white mb-2">Evolución Histórica por Fondo Indexado</h3>
-          <div class="flex gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800" role="group" aria-label="Qué mostrar en el gráfico">
-            <button type="button" id="fundEvoBtn-value" onclick="setFundEvoMode('value')">Valor €</button>
-            <button type="button" id="fundEvoBtn-pct" onclick="setFundEvoMode('pct')">Rentab. %</button>
-            <button type="button" id="fundEvoBtn-gain" onclick="setFundEvoMode('gain')">Ganancia €</button>
-          </div>
-          <p id="fundEvoHint" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
-          <div class="h-64">
-            <canvas id="fundEvolutionChart"></canvas>
-          </div>
-        </div>
-        </div>
-      </section>
 
       <!-- Referencia fiscal editable: IPC y tramos del ahorro -->
       <div class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60">
@@ -1928,6 +1944,8 @@
       if ((rec.handled || []).indexOf(key) !== -1 || recurringDoneSet().has(recId + '|' + key)) {
         recurringBannerSig = null; renderRecurringBanner(); return; // ya registrado (p. ej. desde otro dispositivo)
       }
+      const recAcc = findAccount(rec.account);
+      if (!recAcc || recAcc.archived) { showToast('La cuenta de este gasto recurrente ya no existe o está archivada. Edítalo y elige otra cuenta.', 'error'); return; }
       const amount = round2(parseAmountInput(inputEl ? inputEl.value : rec.amount));
       if (!amount || amount <= 0) { showToast('Introduce un importe válido.', 'error'); return; }
 
@@ -2966,8 +2984,9 @@
         activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm', 'font-bold');
       }
       moveTabIndicator();
+      try { if (activeBtn && activeBtn.scrollIntoView) activeBtn.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {}
+      if (tabId === 'inversiones' || tabId === 'cuentas') { try { render(); } catch (e) {} }
 
-      if (tabId === 'logros') { try { renderBadges(); } catch (e) {} }
       if (tabId === 'resumen') {
         renderCashFlow();
         renderBudgets();
@@ -3065,6 +3084,18 @@
       // Otras listas
       out.monthlySnapshots = mergeById(base.monthlySnapshots, local.monthlySnapshots, cloud.monthlySnapshots, function(x) { return x.id; });
       out.fundSnapshots = mergeById(base.fundSnapshots, local.fundSnapshots, cloud.fundSnapshots, function(x) { return x.id; });
+      // Dos dispositivos pueden crear a la vez la foto del mismo mes (ids distintos): se queda una por fecha
+      const dedupeByDate = function(list) {
+        const seen = {}, res = [];
+        (list || []).slice().sort(function(a, b) { return (a.id || 0) - (b.id || 0); }).forEach(function(x) {
+          const k = dateKey(new Date(x.date));
+          if (seen[k]) return;
+          seen[k] = true; res.push(x);
+        });
+        return res;
+      };
+      out.monthlySnapshots = dedupeByDate(out.monthlySnapshots);
+      out.fundSnapshots = dedupeByDate(out.fundSnapshots);
       out.dailySnapshots = mergeById(base.dailySnapshots, local.dailySnapshots, cloud.dailySnapshots, function(x) { return x.d; }, function(b, l, c) { return preferLocal ? l : c; });
       out.dailySnapshots.sort(function(a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
       out.recurring = mergeById(base.recurring, local.recurring, cloud.recurring, function(x) { return x.id; }, function(b, l, c) {
@@ -3462,6 +3493,8 @@
           a.units = (unitsLeft > 1e-9 && costLeft > 0) ? unitsLeft : 0;
         }
         a.value = round2(Math.max(0, (a.value || 0) - eur));
+        // Si ya no quedan participaciones, tampoco queda valor (evita una ganancia fantasma al deshacer la única compra)
+        if (units > 0 && !(a.units > 0)) a.value = 0;
         a.cost = round2(Math.max(0, costLeft));
       }
     }
@@ -4044,9 +4077,10 @@
       rebuildLegacyMirror();
       const myInvTotal = getMyInvestorTotal();
       const btcValueForSnapshot = isFirstEver ? (state.btcInvestedCost || 0) : state.accounts.trade_republic_btc;
-      const total = round2(state.accounts.bbva + myInvTotal + state.accounts.trade_republic_liq + btcValueForSnapshot + (state.btcCash || 0));
       const by = liveBy();
       if (isFirstEver) accounts('investment').forEach(function(a) { if (a.slot === 'trade_republic_btc') by[a.id] = round2(a.cost || 0); });
+      // El total sale de todas las cuentas de la lista (no solo de las cuentas fijas de la app antigua)
+      const total = round2(Object.keys(by).reduce(function(t, k) { return t + (parseFloat(by[k]) || 0); }, 0));
       return {
         id: Date.now(),
         date: dateObj.toISOString(),
@@ -7186,7 +7220,7 @@
       const tx = state.transactions.find(function(t) { return t.id === id; });
       if (!tx) return;
 
-      if (tx.btcUnitsBought || tx.fundKeyBought) {
+      if (tx.btcUnitsBought || tx.fundKeyBought || tx.invest) {
         // Compras de BTC / fondos: llevan datos extra (unidades, VL...), solo se edita el concepto
         uiForm({
           title: 'Editar concepto y fecha',
@@ -8878,12 +8912,22 @@
 
     function toggleHeaderActionsMenu() {
       const menu = document.getElementById('headerActionsMenu');
-      if (menu) menu.classList.toggle('hidden');
+      if (!menu) return;
+      // Al abrir, el menú se pasa al <body> para que ocupe toda la pantalla sin quedar atrapado en la cabecera
+      if (menu.classList.contains('hidden') && menu.parentElement !== document.body) document.body.appendChild(menu);
+      menu.classList.toggle('hidden');
+      document.documentElement.classList.toggle('am-open', !menu.classList.contains('hidden'));
+      if (!menu.classList.contains('hidden')) menu.scrollTop = 0;
     }
+    window.addEventListener('keydown', function(e) {
+      const menu = document.getElementById('headerActionsMenu');
+      if (e.key === 'Escape' && menu && !menu.classList.contains('hidden')) toggleHeaderActionsMenu();
+    });
     window.addEventListener('click', function(e) {
       const menu = document.getElementById('headerActionsMenu');
       if (menu && !menu.classList.contains('hidden') && !e.target.closest('button[onclick*="toggleHeaderActionsMenu"]') && !menu.contains(e.target)) {
         menu.classList.add('hidden');
+        document.documentElement.classList.remove('am-open');
       }
     });
 
