@@ -4212,11 +4212,21 @@
         const card = document.getElementById(id); if (!card) return;
         let box = card.querySelector(':scope > .spark');
         const kidsS = acc.type === 'savings' ? accounts().filter(function(x) { const p = accParentOf(x); return p && p.id === acc.id; }) : [];
+        // Tarjeta con inversiones dentro: efectivo propio + valor de cada inversión ese día.
+        // Si a una inversión le falta el dato de un día se mantiene su último valor conocido (o el primero, al principio), para no dibujar huecos ni líneas planas.
+        const kidFirst = {}, kidLast = {};
+        kidsS.forEach(function(k) { for (let n = 0; n < days.length; n++) { const v = valueOf(days[n], k); if (isFinite(v)) { kidFirst[k.id] = v; break; } } });
         const valFn = !kidsS.length ? valueOf : function(d, a) {
+          const kv = [];
+          kidsS.forEach(function(k) {
+            const v = valueOf(d, k);
+            if (isFinite(v)) { kidLast[k.id] = v; kv.push(v); }
+            else if (kidLast[k.id] !== undefined) kv.push(kidLast[k.id]);
+            else if (kidFirst[k.id] !== undefined) kv.push(kidFirst[k.id]);
+          });
           const own = valueOf(d, a);
-          if (isFinite(own)) return own + kidsS.reduce(function(t, k) { const v = valueOf(d, k); return t + (isFinite(v) ? v : 0); }, 0);
-          if (a.slot === 'myinvestor' && d.myinvestor !== undefined) return parseFloat(d.myinvestor);
-          return NaN;
+          if (!kv.length) return isFinite(own) ? own : (a.slot === 'myinvestor' && d.myinvestor !== undefined ? parseFloat(d.myinvestor) : NaN);
+          return (isFinite(own) ? own : accountValue(a)) + kv.reduce(function(t, v) { return t + v; }, 0);
         };
         let pts = days.map(function(d) { return valFn(d, acc); }).filter(function(v) { return isFinite(v); });
         let fbLbl = '';
@@ -4245,14 +4255,15 @@
         if (!box) { box = document.createElement('div'); box.className = 'spark'; card.appendChild(box); }
         const min = Math.min.apply(null, pts), max = Math.max.apply(null, pts), rng = (max - min) || 1;
         const W = 160, H = 56, step = W / (pts.length - 1);
-        const xy = pts.map(function(v, i) { return (i * step).toFixed(1) + ',' + (H - 2 - ((v - min) / rng) * (H - 4)).toFixed(1); });
+        const flat = (max - min) < 0.005;
+        const xy = pts.map(function(v, i) { return (i * step).toFixed(1) + ',' + (flat ? (H / 2) : (H - 2 - ((v - min) / rng) * (H - 4))).toFixed(1); });
         const up = pts[pts.length - 1] >= pts[0];
         const col = pts[pts.length - 1] === pts[0] ? '#cbd5e1' : (up ? '#34d399' : '#fb7185');
         const gid = 'spg' + id;
         const chg = pts[0] ? ((pts[pts.length - 1] - pts[0]) / Math.abs(pts[0]) * 100) : 0;
         const ax = function(v) { const a = Math.abs(v); return a >= 1000 ? (v / 1000).toFixed(a >= 10000 ? 0 : 1).replace('.', ',') + 'k' : String(Math.round(v)); };
         const shortD = fbLbl || (dayKeys[0] ? dayKeys[0].slice(8, 10) + '/' + dayKeys[0].slice(5, 7) : '');
-        box.innerHTML = '<div class="sp-grid"><div class="sp-y"><span>' + ax(max) + '</span><span>' + ax(min) + '</span></div>' +
+        box.innerHTML = '<div class="sp-grid"><div class="sp-y"><span>' + ax(max) + '</span><span>' + (flat ? 'sin cambios' : ax(min)) + '</span></div>' +
           '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" fill="none" aria-hidden="true"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + col + '" stop-opacity="0.35"/><stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient></defs>' +
           '<line x1="0" y1="' + (H / 2) + '" x2="' + W + '" y2="' + (H / 2) + '" stroke="rgb(203 213 225)" stroke-opacity="0.18" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>' +
           '<polygon points="0,' + H + ' ' + xy.join(' ') + ' ' + W + ',' + H + '" fill="url(#' + gid + ')"/>' +
