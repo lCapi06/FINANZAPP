@@ -425,6 +425,76 @@
       #balanceSnapshotsTable, #fundSnapshotsTable { white-space: nowrap; }
     }
 
+
+    /* ===== Mejoras de aspecto en móvil (dic 2026) ===== */
+    #tabBar::before, #tabBar::after { content: ''; position: absolute; top: 0.4rem; bottom: calc(0.8rem + env(safe-area-inset-bottom)); width: 1.8rem; pointer-events: none; z-index: 3; opacity: 1; transition: opacity .2s; display: none; }
+    @media (max-width: 768px) {
+      /* Botones flotantes más pequeños; deshacer/rehacer solo aparecen unos segundos tras un cambio */
+      #fabQuickAdd { width: 3.25rem !important; height: 3.25rem !important; right: 1rem !important; font-size: 1.9rem !important; }
+      .histFab { width: 2.75rem !important; height: 2.75rem !important; opacity: 0 !important; pointer-events: none; transform: scale(.85); transition: opacity .2s, transform .2s; }
+      .histFab svg { width: 22px; height: 22px; }
+      #fabUndo { left: 1rem !important; } #fabRedo { left: 4.25rem !important; }
+      html.hist-show .histFab:not(:disabled) { opacity: 1 !important; pointer-events: auto; transform: none; }
+      html.kb-open #tabBar, html.kb-open #fabQuickAdd, html.kb-open .histFab { display: none !important; }
+      html.kb-open #scrollArea { padding-bottom: 1rem; }
+
+      /* Barra inferior: degradado en los bordes cuando hay más pestañas */
+      /* Flechas que indican que hay más pestañas a un lado (tocarlas desliza la barra) */
+      #tabBar #tabArrowL, #tabBar #tabArrowR { display: flex; }
+      #tabBar.at-start #tabArrowL, #tabBar.at-end #tabArrowR { opacity: 0; pointer-events: none; }
+
+      /* Cabecera: tema y ajustes pasan al menú Acciones */
+      #btnTheme, #btnToken { display: none !important; }
+      .am-mobile-only { display: block !important; }
+      header button { min-height: 40px; min-width: 40px; }
+
+      /* Jerarquía: patrimonio total más grande, etiquetas con menos espaciado */
+      #totalBalance { font-size: 2.1rem !important; line-height: 1.1; letter-spacing: -0.01em; }
+      .tracking-wider { letter-spacing: 0.04em !important; }
+      .tracking-widest { letter-spacing: 0.06em !important; }
+      h1.tracking-wider { letter-spacing: 0.08em !important; }
+
+      /* Tarjetas de cuentas más compactas y con zonas táctiles cómodas */
+      #totalAccountsDropdown > div { min-height: 8.75rem !important; }
+      #totalAccountsDropdown .trend-since, #totalAccountsDropdown .acc-recon { display: none; }
+      .acc-card .rb-label { display: none; }
+      .acc-card .acc-recon-btn { min-width: 40px; min-height: 36px; padding: 0.25rem 0.6rem !important; }
+      .acc-head button { min-width: 36px; min-height: 36px; }
+      #transactionsTableBody .tx-btn { min-height: 38px; min-width: 38px; }
+      canvas { max-width: 100%; }
+    }
+    .am-mobile-only { display: none; }
+    .tab-arrow { display: none; position: absolute; top: 0.4rem; bottom: calc(0.8rem + env(safe-area-inset-bottom)); width: 2.1rem; align-items: center; z-index: 4; border: 0; padding: 0; font-size: 1.9rem; font-weight: 800; line-height: 1; color: rgb(var(--ac-500)); transition: opacity .2s; -webkit-tap-highlight-color: transparent; }
+    #tabArrowL { left: 0.5rem; justify-content: flex-start; padding-left: 0.2rem; background: linear-gradient(to right, #ffffff 55%, rgba(255,255,255,0)); border-radius: 0.75rem 0 0 0.75rem; }
+    #tabArrowR { right: 0.5rem; justify-content: flex-end; padding-right: 0.2rem; background: linear-gradient(to left, #ffffff 55%, rgba(255,255,255,0)); border-radius: 0 0.75rem 0.75rem 0; }
+    .dark #tabArrowL { background: linear-gradient(to right, #0f172a 55%, rgba(15,23,42,0)); }
+    .dark #tabArrowR { background: linear-gradient(to left, #0f172a 55%, rgba(15,23,42,0)); }
+    #tabArrowL span { animation: tabNudgeL 1.6s ease-in-out infinite; } #tabArrowR span { animation: tabNudgeR 1.6s ease-in-out infinite; }
+    @keyframes tabNudgeL { 50% { transform: translateX(-3px); } } @keyframes tabNudgeR { 50% { transform: translateX(3px); } }
+    @media (prefers-reduced-motion: reduce) { #tabArrowL span, #tabArrowR span { animation: none; } }
+
+
+    /* Límite del mes: ancho completo; anillo y resumen arriba, datos del día debajo */
+    #hoyCapCard, html.compact #hoyCapCard { max-width: 34rem !important; aspect-ratio: auto !important; width: 100% !important; }
+    #hoyCapCard:not(.hidden) { display: grid !important; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "t t" "r x" "s s" "e e"; box-sizing: border-box; align-items: center; justify-items: stretch; text-align: left; column-gap: 1rem; row-gap: .5rem; padding: .85rem 1rem !important; }
+    #hoyCapCard > h3 { grid-area: t; }
+    #hoyCapCard > div.relative { grid-area: r; width: 5.5rem !important; margin: 0 !important; }
+    #hoyCapCard > #hoyCapText { grid-area: x; min-width: 0; overflow-wrap: anywhere; }
+    #hoyCapCard > #hoyCapStats { grid-area: s; } #hoyCapCard > #hoyCapExtra { grid-area: e; }
+    #hoyCapPct { font-size: 1.15rem !important; }
+    .hcap-big { font-size: 1.05rem; font-weight: 800; line-height: 1.2; color: #0f172a; } .dark .hcap-big { color: #fff; }
+    .hcap-sub { font-size: .75rem; font-weight: 700; margin-top: .15rem; }
+    .hcap-sub.ok { color: #059669; } .hcap-sub.warn { color: #d97706; } .hcap-sub.bad { color: #e11d48; }
+    .dark .hcap-sub.ok { color: #34d399; } .dark .hcap-sub.warn { color: #fbbf24; } .dark .hcap-sub.bad { color: #fb7185; }
+    .hcap-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+    .hcap-tile { border-radius: .75rem; padding: .5rem .55rem; background: rgb(148 163 184 / .12); min-width: 0; }
+    .hcap-tile .l { font-size: .6rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #64748b; } .dark .hcap-tile .l { color: #94a3b8; }
+    .hcap-tile .v { font-size: .95rem; font-weight: 800; margin-top: .1rem; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .dark .hcap-tile .v { color: #fff; }
+    .hcap-tile .v.bad { color: #e11d48; } .dark .hcap-tile .v.bad { color: #fb7185; }
+    .hcap-tile .s { font-size: .62rem; color: #64748b; margin-top: .05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .dark .hcap-tile .s { color: #94a3b8; }
+    .hcap-extra { display: flex; flex-direction: column; gap: .2rem; font-size: .72rem; color: #475569; min-width: 0; } .dark .hcap-extra { color: #cbd5e1; }
+    .hcap-extra > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
     /* ===== Modo privacidad (opcional): desenfoca cifras, deja el texto visible ===== */
     .privacy-on .pv,
     .privacy-on #totalBalance,
@@ -553,6 +623,18 @@
           </button>
           <div id="headerActionsMenu" class="hidden absolute right-0 mt-2 w-56 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl z-50 p-1.5 space-y-1">
             <div class="am-head"><b>⚡ Acciones</b><button type="button" class="am-close" onclick="toggleHeaderActionsMenu(); event.stopPropagation();" aria-label="Cerrar">✕</button></div>
+            <button onclick="toggleTheme(); toggleHeaderActionsMenu();" class="am-mobile-only w-full text-left px-3 py-2 text-xs font-semibold bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              🌓 Cambiar tema claro / oscuro
+            </button>
+            <button onclick="toggleHeaderActionsMenu(); promptToken();" class="am-mobile-only w-full text-left px-3 py-2 text-xs font-semibold bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              ⚙️ Sincronización y seguridad
+            </button>
+            <button onclick="startTour(); toggleHeaderActionsMenu();" class="w-full text-left px-3 py-2 text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 rounded-xl hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">
+              🧭 Recorrido guiado
+            </button>
+            <button onclick="startSetupGuide(); toggleHeaderActionsMenu();" class="w-full text-left px-3 py-2 text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 rounded-xl hover:bg-indigo-100 dark:hover:bg-indigo-900/50 transition">
+              🛠️ Guía de configuración
+            </button>
             <button onclick="showVersions(); toggleHeaderActionsMenu();" class="w-full text-left px-3 py-2 text-xs font-semibold bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center gap-2">
               🕘 Versiones anteriores
             </button>
@@ -602,6 +684,8 @@
 
     <!-- Barra de Pestañas -->
     <div id="tabBar" class="max-w-7xl mx-auto px-3 border-t border-slate-100 dark:border-slate-800/80">
+      <button type="button" id="tabArrowL" class="tab-arrow" aria-label="Ver pestañas anteriores" onclick="scrollTabs(-1)"><span aria-hidden="true">‹</span></button>
+      <button type="button" id="tabArrowR" class="tab-arrow" aria-label="Ver más pestañas" onclick="scrollTabs(1)"><span aria-hidden="true">›</span></button>
       <nav id="tabNav" class="relative flex space-x-1 overflow-x-auto py-2 no-scrollbar justify-between sm:justify-start" aria-label="Tabs">
         <span id="tabIndicator" aria-hidden="true"></span>
         <button onclick="switchTab('panel')" id="tab-btn-panel" class="tab-btn px-3 py-1.5 text-xs font-bold rounded-xl transition whitespace-nowrap bg-indigo-600 text-white shadow-sm flex items-center gap-1">
@@ -633,7 +717,7 @@
   <div id="scrollArea">
   <div id="topStrip" class="max-w-7xl mx-auto px-3 pt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
     <span id="dailyPill" class="hidden" title="Gasto de hoy y lo que queda del límite mensual">☀️ —</span>
-    <span id="efPill" role="button" tabindex="0" onclick="goToEmergencyFund()" title="Progreso de tu fondo de emergencia · toca para editarlo en Más">Fondo de emergencia: <span id="efPillMark" class="ef-mark"></span></span>
+    <span id="efPill" role="button" tabindex="0" onclick="goToEmergencyFund()" title="Progreso de tu fondo de emergencia · toca para editarlo en Ajustes">Fondo de emergencia: <span id="efPillMark" class="ef-mark"></span></span>
     <span id="weeklyPill" class="ml-auto" title="Gasto de esta semana (lunes hasta hoy) frente al mismo tramo de la semana anterior">🗓️ —</span>
   </div>
 
@@ -742,12 +826,20 @@
 
       <!-- Summary Cards -->
       <section class="space-y-4">
+        <div id="demoBanner" class="hidden rounded-2xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-950/30 p-3 flex items-center justify-between gap-3">
+          <p class="text-xs font-semibold text-amber-800 dark:text-amber-200">🧪 Estás viendo datos de ejemplo. No se sincronizan.</p>
+          <button type="button" onclick="clearDemoData()" class="shrink-0 px-3 py-1.5 bg-amber-600 text-white text-xs font-bold rounded-lg">Borrar ejemplo</button>
+        </div>
         <div id="emptyAccountsCard" class="hidden rounded-2xl border border-indigo-300 dark:border-indigo-500/40 bg-indigo-50 dark:bg-indigo-950/30 p-5 text-center space-y-3">
           <p class="text-base font-bold text-slate-900 dark:text-white">👋 Bienvenido a tu patrimonio</p>
           <p class="text-xs text-slate-600 dark:text-slate-300">Empieza creando tus cuentas, bancos e inversiones con el nombre que quieras. Después podrás registrar movimientos y ver cómo evoluciona todo.</p>
           <div class="flex flex-col sm:flex-row gap-2 justify-center">
             <button type="button" onclick="welcomeFlow()" class="px-4 py-2 bg-indigo-600 text-white font-semibold text-sm rounded-lg hover:bg-indigo-700 transition shadow-sm">➕ Crear mi primera cuenta</button>
             <button type="button" onclick="document.getElementById('importFile').click()" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition">📥 Importar una copia (.json)</button>
+          
+            <button type="button" onclick="startTour()" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition">🧭 Recorrido guiado</button>
+            <button type="button" onclick="startSetupGuide()" class="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition">🛠️ Guía de configuración</button>
+            <button type="button" onclick="loadDemoData()" class="px-4 py-2 bg-amber-100 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 font-semibold text-sm rounded-lg hover:bg-amber-200 dark:hover:bg-amber-900/50 transition">🧪 Probar con datos de ejemplo</button>
           </div>
         </div>
         
@@ -810,7 +902,9 @@
           <svg viewBox="0 0 36 36" style="transform:rotate(-90deg);width:100%;height:100%" aria-hidden="true"><circle cx="18" cy="18" r="15.9155" fill="none" stroke="rgb(148 163 184 / 0.25)" stroke-width="3.2"/><circle id="hoyCapRing" cx="18" cy="18" r="15.9155" fill="none" stroke="#10b981" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="0 100" style="transition:stroke-dasharray .9s cubic-bezier(.22,1,.36,1), stroke .4s"/></svg>
           <span id="hoyCapPct" class="pv absolute inset-0 flex items-center justify-center text-3xl font-extrabold text-slate-800 dark:text-white"></span>
         </div>
-        <span id="hoyCapText" class="text-xs font-semibold text-slate-600 dark:text-slate-300"></span>
+        <div id="hoyCapText" class="text-xs font-semibold text-slate-600 dark:text-slate-300"></div>
+        <div id="hoyCapStats" class="hcap-stats"></div>
+        <div id="hoyCapExtra" class="hcap-extra"></div>
       </section>
 
 
@@ -1692,6 +1786,7 @@
     }
 
     async function promptToken() {
+      if (state.demo && !(await clearDemoData(false))) return;
       const hadPass = !!getDataPass();
       const v = await uiForm({
         title: 'Sincronización y seguridad',
@@ -2954,6 +3049,28 @@
       ind.style.transform = 'translate(' + act.offsetLeft + 'px,' + act.offsetTop + 'px)';
       if (!ind.classList.contains('ready')) requestAnimationFrame(function() { requestAnimationFrame(function() { ind.classList.add('ready'); }); });
     }
+    function scrollTabs(dir) {
+      const nav = document.getElementById('tabNav'); if (!nav) return;
+      nav.scrollBy({ left: dir * nav.clientWidth * 0.7, behavior: 'smooth' });
+    }
+    function updateTabFades() {
+      const nav = document.getElementById('tabNav'), bar = document.getElementById('tabBar'); if (!nav || !bar) return;
+      bar.classList.toggle('at-start', nav.scrollLeft <= 2);
+      bar.classList.toggle('at-end', nav.scrollLeft + nav.clientWidth >= nav.scrollWidth - 2);
+    }
+    (function() {
+      const nav = document.getElementById('tabNav');
+      if (nav) nav.addEventListener('scroll', updateTabFades, { passive: true });
+      window.addEventListener('resize', updateTabFades);
+      window.addEventListener('load', function() { updateTabFades(); setTimeout(updateTabFades, 300); });
+      // Teclado abierto (iPhone): se ocultan barra y botones flotantes y el campo enfocado queda a la vista
+      const vv = window.visualViewport;
+      if (vv) vv.addEventListener('resize', function() { document.documentElement.classList.toggle('kb-open', window.innerHeight - vv.height > 150); });
+      document.addEventListener('focusin', function(e) {
+        const t = e.target; if (!t || !t.matches || !t.matches('input, select, textarea')) return;
+        setTimeout(function() { try { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {} }, 350);
+      });
+    })();
     window.addEventListener('resize', moveTabIndicator);
     window.addEventListener('load', function() { moveTabIndicator(); setTimeout(moveTabIndicator, 300); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveTabIndicator);
@@ -2985,6 +3102,7 @@
       }
       moveTabIndicator();
       try { if (activeBtn && activeBtn.scrollIntoView) activeBtn.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {}
+      setTimeout(updateTabFades, 350);
       if (tabId === 'inversiones' || tabId === 'cuentas') { try { render(); } catch (e) {} }
 
       if (tabId === 'resumen') {
@@ -3811,6 +3929,130 @@
       }
     }
 
+
+    // ===== Guías paso a paso (recorrido de la app y configuración) =====
+    function openStepGuide(title, steps, startAt) {
+      closeVersionsSheet();
+      let i = Math.max(0, Math.min(steps.length - 1, startAt || 0));
+      const overlay = mkEl('div', '');
+      overlay.id = 'versionsOverlay';
+      overlay.style.cssText = 'position:fixed;inset:0;z-index:95;display:flex;align-items:flex-end;justify-content:center;background:rgba(2,6,23,0.62)';
+      const sheet = mkEl('div', 'ui-sheet');
+      sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-label', title);
+      overlay.appendChild(sheet);
+      const close = function() { document.removeEventListener('keydown', onKey); closeVersionsSheet(); };
+      const onKey = function(e) { if (e.key === 'Escape') close(); };
+      document.addEventListener('keydown', onKey);
+      overlay.addEventListener('mousedown', function(ev) { if (ev.target === overlay) close(); });
+      const draw = function() {
+        const st = steps[i];
+        sheet.textContent = '';
+        const head = mkEl('div', 'flex items-center justify-between gap-2');
+        head.appendChild(mkEl('p', 'text-[11px] font-bold uppercase tracking-wider text-slate-400', title + ' · ' + (i + 1) + '/' + steps.length));
+        const x = mkEl('button', 'px-2 py-1 text-xs rounded-lg bg-slate-100 dark:bg-slate-800', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Cerrar'); x.onclick = close; head.appendChild(x);
+        sheet.appendChild(head);
+        const bar = mkEl('div', 'flex gap-1 mt-2');
+        steps.forEach(function(_, n) { bar.appendChild(mkEl('span', 'h-1 flex-1 rounded-full ' + (n <= i ? 'bg-indigo-500' : 'bg-slate-200 dark:bg-slate-700'))); });
+        sheet.appendChild(bar);
+        sheet.appendChild(mkEl('h3', 'ui-title mt-3', st.t));
+        (st.p || []).forEach(function(par) { sheet.appendChild(mkEl('p', 'ui-msg', par)); });
+        if (st.action) {
+          const ab = mkEl('button', 'ui-btn w-full mt-3 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300', st.action.label); ab.type = 'button';
+          ab.onclick = function() { close(); try { st.action.fn(); } catch (e) { console.error(e); } };
+          sheet.appendChild(ab);
+        }
+        const nav = mkEl('div', 'ui-actions');
+        const prev = mkEl('button', 'ui-btn ui-btn-cancel', i === 0 ? 'Cerrar' : 'Anterior'); prev.type = 'button';
+        prev.onclick = function() { if (i === 0) close(); else { i--; draw(); } };
+        const next = mkEl('button', 'ui-btn ui-btn-ok', i === steps.length - 1 ? 'Terminar' : 'Siguiente'); next.type = 'button';
+        next.onclick = function() { if (i === steps.length - 1) close(); else { i++; draw(); } };
+        nav.appendChild(prev); nav.appendChild(next); sheet.appendChild(nav);
+        sheet.scrollTop = 0;
+      };
+      document.body.appendChild(overlay);
+      draw();
+      return overlay;
+    }
+    function goTab(id) { return function() { switchTab(id); }; }
+    function startTour() {
+      openStepGuide('Recorrido', [
+        { t: '👋 Así se organiza la app', p: ['La barra de pestañas se desliza de lado a lado. Te enseño qué hay en cada una; puedes salir cuando quieras con ✕ y repetir el recorrido desde ⚡ Acciones.'] },
+        { t: '☀️ Hoy', p: ['Tu patrimonio total arriba: toca la tarjeta para ver cada cuenta con su gráfico y su rendimiento. Debajo, lo gastado hoy y lo que te queda del límite del mes.', 'El botón + (abajo a la derecha) añade un gasto, ingreso o traspaso.'], action: { label: 'Ir a Hoy', fn: goTab('panel') } },
+        { t: '📅 Mes', p: ['Gasto del mes por categorías, calendario de gasto, comparativa con meses anteriores y tu límite mensual.'], action: { label: 'Ir a Mes', fn: goTab('resumen') } },
+        { t: '🔁 Movimientos', p: ['Todo lo que registras: filtra, busca y edita tus gastos, ingresos y traspasos.', 'Para pasar dinero a una inversión usa el botón de invertir en la tarjeta de esa inversión (así se calculan bien participaciones y rentabilidad).'], action: { label: 'Ir a Movimientos', fn: goTab('movimientos') } },
+        { t: '📈 Inversiones', p: ['Evolución de cada inversión, valores y rendimiento por periodo, rentabilidad anual (XIRR), información y historial. Aquí no se calcula nada por ti: actualiza el precio o VL desde la tarjeta de cada inversión.'], action: { label: 'Ir a Inversiones', fn: goTab('inversiones') } },
+        { t: '🏦 Cuentas', p: ['Crea, edita, ordena, archiva o borra tus cuentas cuando quieras. Hay tres tipos: líquida (banco), inversión con precio (fondos, cripto…) y apartado o ahorro.', 'Aquí también están el historial de saldos y los saldos iniciales.'], action: { label: 'Ir a Cuentas', fn: goTab('cuentas') } },
+        { t: '⚙️ Ajustes', p: ['Fondo de emergencia, gastos recurrentes (con confirmación, nunca automáticos), presupuestos por categoría y tus categorías.'], action: { label: 'Ir a Ajustes', fn: goTab('historicos') } },
+        { t: '🧮 Simuladores', p: ['Regla del 4 % (libertad financiera), interés compuesto y referencia fiscal editable.'], action: { label: 'Ir a Simuladores', fn: goTab('herramientas') } },
+        { t: '⚡ Arriba: privacidad, sincronización y acciones', p: ['👁️ Modo privacidad: desenfoca todas las cifras.', '☁️ Sincronizar con tu repositorio privado (opcional; mira la guía de configuración).', '⚡ Acciones: exportar e importar copias, versiones anteriores, colores y este recorrido.'], action: { label: 'Abrir la guía de configuración', fn: function() { startSetupGuide(); } } }
+      ]);
+    }
+    function startSetupGuide() {
+      openStepGuide('Configuración', [
+        { t: '☁️ Qué vas a configurar', p: ['Sin configurar nada la app ya funciona, pero tus datos viven solo en este dispositivo (haz copias con ⚡ Acciones → Exportar).', 'Si quieres tenerlos sincronizados entre móvil y ordenador, la app los guarda cifrados en un repositorio PRIVADO de tu propia cuenta de GitHub. Son unos 10 minutos y es gratis.'] },
+        { t: '1 · Cuenta de GitHub', p: ['Entra en github.com y crea una cuenta gratuita si no tienes. Apunta tu nombre de usuario.'] },
+        { t: '2 · Repositorio de datos (privado)', p: ['En GitHub: botón + → New repository.', '• Nombre, por ejemplo: mis-finanzas-datos\n• Marca «Private» (muy importante: aquí irán tus datos)\n• Marca «Add a README file»\n• Pulsa «Create repository».'] },
+        { t: '3 · Token de acceso', p: ['En GitHub: tu foto → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.', '• Repository access: «Only select repositories» y elige solo tu repositorio de datos\n• Permissions → Repository permissions → Contents: «Read and write»\n• Generate token y copia el texto (empieza por github_pat_). Solo se muestra una vez.'] },
+        { t: '4 · Conéctalo en la app', p: ['Abre la ventana de sincronización (⚙️ arriba) y rellena:\n• Usuario de GitHub\n• Repositorio de datos (el nombre del paso 2)\n• Token (el del paso 3)\n• Contraseña de los datos: cifra tus datos antes de subirlos. Usa la misma en todos tus dispositivos y no la pierdas: sin ella no se pueden recuperar.', 'El token y la contraseña se guardan solo en este dispositivo.'], action: { label: 'Abrir ajustes de sincronización', fn: function() { promptToken(); } } },
+        { t: '5 · Otros dispositivos', p: ['En cada dispositivo nuevo abre la app, entra en ⚙️ y escribe los mismos datos (usuario, repositorio, token y contraseña). Tus cuentas y movimientos se descargan solos.'] },
+        { t: '6 · Publicar e instalar la app (opcional)', p: ['Para usarla como aplicación en el móvil necesita una dirección web. Crea OTRO repositorio, este público, sube el archivo index.html y actívalo en Settings → Pages → «Deploy from a branch» → main / root. Tu dirección será https://TU-USUARIO.github.io/NOMBRE-DEL-REPO/', 'Nunca pongas tus datos en ese repositorio público: los datos van siempre en el privado.', 'En el iPhone: abre la dirección en Safari → Compartir → «Añadir a pantalla de inicio».'] },
+        { t: '7 · Atajos del iPhone (opcional)', p: ['Para registrar un gasto sin abrir la app, crea un atajo con la acción «Abrir URL» a tu dirección añadiendo parámetros, por ejemplo:\n?auto_type=expense&auto_concept=Café&auto_amount=3,50&auto_account=Mi banco&auto_category=Ocio', 'auto_type puede ser expense, income o transfer (en traspasos añade auto_destination). auto_account es el nombre de tu cuenta tal como la creaste en la app: si la renombras, cambia el nombre en el atajo.'] }
+      ]);
+    }
+
+    // ===== Datos de ejemplo (para probar la app sin escribir los tuyos) =====
+    function loadDemoData() {
+      if (allAccounts().length || (state.transactions || []).length) { showToast('Solo se pueden cargar datos de ejemplo en una app vacía.', 'error'); return false; }
+      if (hasSyncConfig()) { showToast('Hay una sincronización configurada: no se cargan datos de ejemplo para no mezclarlos con los tuyos.', 'error'); return false; }
+      const now = new Date();
+      const mk = function(o) { return Object.assign({ id: newAccountId(), slot: null, institution: '', color: null, archived: false, createdAt: now.toISOString(), order: state.accountList.length }, o); };
+      const bank = mk({ name: 'Cuenta corriente', type: 'liquid', institution: 'Mi banco', balance: 2450.35 });
+      const cash = mk({ name: 'Efectivo', type: 'liquid', balance: 85 });
+      const broker = mk({ name: 'Broker', type: 'savings', institution: 'Mi broker', balance: 320 });
+      const fund = mk({ name: 'Fondo indexado mundial', type: 'investment', priceSource: 'manual', units: 52.4, price: 118.3, cost: 5400, value: round2(52.4 * 118.3), sourceId: broker.id });
+      const emerg = mk({ name: 'Fondo emergentes', type: 'investment', priceSource: 'manual', units: 30, price: 98, cost: 2700, value: 2940, sourceId: broker.id });
+      fund.priceDate = emerg.priceDate = dateKey(now);
+      state.accountList.push(bank, cash, broker, fund, emerg);
+      const day = function(n) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, 10, 0, 0); return d.toISOString(); };
+      const rows = [
+        ['income', 'Nómina', 1850, 'Nomina', 40], ['income', 'Nómina', 1850, 'Nomina', 10],
+        ['expense', 'Alquiler', 650, 'Vivienda', 38], ['expense', 'Alquiler', 650, 'Vivienda', 8],
+        ['expense', 'Supermercado', 62.4, 'Supermercado', 36], ['expense', 'Supermercado', 48.9, 'Supermercado', 29],
+        ['expense', 'Supermercado', 71.15, 'Supermercado', 21], ['expense', 'Supermercado', 55.3, 'Supermercado', 12],
+        ['expense', 'Supermercado', 38.7, 'Supermercado', 4], ['expense', 'Cine', 18, 'Ocio', 25],
+        ['expense', 'Cena con amigos', 42.5, 'Ocio', 15], ['expense', 'Gasolina', 45, 'Transporte', 18],
+        ['expense', 'Gasolina', 40, 'Transporte', 3], ['expense', 'Streaming', 13.99, 'Suscripciones', 33],
+        ['expense', 'Streaming', 13.99, 'Suscripciones', 3], ['expense', 'Café', 3.5, 'Otros', 1]
+      ];
+      let n = 0;
+      rows.forEach(function(r) {
+        state.transactions.push({ id: Date.now() + (n++), date: day(r[4]), type: r[0], concept: r[1], amount: r[2], category: r[3], account: bank.id });
+      });
+      state.transactions.push({ id: Date.now() + (n++), date: day(20), type: 'transfer', concept: 'Traspaso a efectivo', amount: 60, category: null, account: bank.id, destination: cash.id });
+      state.budgets = Object.assign({}, state.budgets || {}, { Ocio: 80, Supermercado: 250 });
+      state.demo = true;
+      saveAndSync();
+      switchTab('panel');
+      showToast('🧪 Datos de ejemplo cargados. Bórralos cuando quieras desde el aviso de arriba.', 'ok');
+      return true;
+    }
+    async function clearDemoData(skipConfirm) {
+      if (!state.demo) return true;
+      if (!skipConfirm) {
+        const ok = await uiConfirm('Se borrarán las cuentas, movimientos y presupuestos de ejemplo y la app quedará vacía para que empieces con los tuyos.', { title: '🧪 Borrar datos de ejemplo', okText: 'Borrar ejemplo', cancelText: 'Cancelar', danger: true });
+        if (!ok) return false;
+      }
+      state.accountList = []; state.transactions = []; state.monthlySnapshots = []; state.fundSnapshots = []; state.dailySnapshots = [];
+      state.recurring = []; state.budgets = {}; state.budgetsByMonth = {};
+      delete state.demo; delete state.fundSnapSkipBefore;
+      saveAndSync();
+      showToast('Listo: la app está vacía.', 'ok');
+      return true;
+    }
+    function renderDemoBanner() {
+      const b = document.getElementById('demoBanner'); if (b) b.classList.toggle('hidden', !state.demo);
+    }
+
     function accountRowEl(a) {
       const row = mkEl('div', 'flex items-center justify-between gap-2 py-2 border-b border-slate-100 dark:border-slate-800 last:border-0');
       const left = mkEl('div', 'min-w-0');
@@ -3953,6 +4195,7 @@
     }
 
     async function syncToGitHub(isManual = false) {
+      if (state.demo) { if (isManual) showToast('Hay datos de ejemplo cargados: no se sincronizan. Bórralos antes de conectar tu repositorio.', 'error'); return; }
       const token = getGitHubToken();
       if (!hasSyncConfig()) {
         if (isManual) {
@@ -5537,6 +5780,13 @@
       if (histLast && histLast.k === k) return;
       if (histLast) { histUndo.push(histLast); if (histUndo.length > 20) histUndo.shift(); histRedo = []; }
       histLast = { j: JSON.stringify(state), k: k };
+      try { if (histUserActive) { histUpdateButtons(); histShowFabs(); } } catch (e) {}
+    }
+    let histFabTimer = null, histUserActive = false;
+    ['pointerdown', 'keydown', 'touchstart'].forEach(function(ev) { window.addEventListener(ev, function() { histUserActive = true; }, { once: true, passive: true, capture: true }); });
+    function histShowFabs() {
+      const h = document.documentElement; h.classList.add('hist-show');
+      clearTimeout(histFabTimer); histFabTimer = setTimeout(function() { h.classList.remove('hist-show'); }, 8000);
     }
     function histUpdateButtons() {
       const u = document.getElementById('fabUndo'), r = document.getElementById('fabRedo');
@@ -5556,7 +5806,7 @@
         saveAndSync();
         populateCategoryDropdowns();
       } finally { histBusy = false; }
-      histUpdateButtons();
+      histUpdateButtons(); histShowFabs();
       showToast(dir < 0 ? '↶ Movimiento deshecho.' : '↷ Movimiento rehecho.', 'ok');
     }
 
@@ -5798,8 +6048,8 @@
       }
       if (a.type === 'liquid') {
         const rw = mkEl('div', 'mt-1.5');
-        const rb = mkEl('button', 'w-auto text-[11px] font-semibold px-3 py-1 rounded-lg bg-white/10 text-slate-100 border border-white/15 hover:bg-white/20 transition min-h-[28px]', '⚖️ Comprobar saldo');
-        rb.type = 'button'; rb.onclick = function(e) { e.stopPropagation(); reconcileAccount(a.id); };
+        const rb = mkEl('button', 'acc-recon-btn w-auto text-[11px] font-semibold px-3 py-1 rounded-lg bg-white/10 text-slate-100 border border-white/15 hover:bg-white/20 transition min-h-[28px]', '⚖️');
+        rb.appendChild(mkEl('span', 'rb-label', ' Comprobar saldo')); rb.setAttribute('aria-label', 'Comprobar saldo de ' + a.name); rb.type = 'button'; rb.onclick = function(e) { e.stopPropagation(); reconcileAccount(a.id); };
         rw.appendChild(rb);
         const ri = mkEl('p', 'acc-recon text-[9px] text-slate-400 mt-0.5 truncate', 'Sin comprobar'); ri.id = 'recon-' + a.id;
         rw.appendChild(ri); card.appendChild(rw);
@@ -5874,6 +6124,7 @@
       try { renderAccountCards(); } catch (e) { console.error(e); }
       const emptyCard = document.getElementById('emptyAccountsCard');
       if (emptyCard) emptyCard.classList.toggle('hidden', allAccounts().length > 0 || (state.transactions || []).length > 0);
+      try { renderDemoBanner(); } catch (e) {}
 
       try { renderInitialBalances(); renderInvestInfo(); } catch (e) { console.error(e); }
 
@@ -8537,9 +8788,58 @@
       const pctEl = document.getElementById('hoyCapPct'); if (pctEl) pctEl.textContent = Math.round(pct) + '%';
       const t = document.getElementById('hoyCapText');
       t.textContent = '';
-      t.appendChild(mkEl('span', 'pv', fmtEuro2(sp.month)));
-      t.appendChild(document.createTextNode(' de '));
-      t.appendChild(mkEl('span', 'pv', fmtEuro2(cap)));
+      const big = mkEl('div', 'hcap-big');
+      big.appendChild(mkEl('span', 'pv', fmtEuro2(sp.month)));
+      big.appendChild(document.createTextNode(' de '));
+      big.appendChild(mkEl('span', 'pv', fmtEuro2(cap)));
+      t.appendChild(big);
+      const sub = mkEl('div', 'hcap-sub ' + (left < 0 ? 'bad' : pct >= 75 ? 'warn' : 'ok'));
+      sub.appendChild(document.createTextNode(left >= 0 ? 'Te quedan ' : 'Te pasas '));
+      sub.appendChild(mkEl('span', 'pv', fmtEuro2(Math.abs(left))));
+      t.appendChild(sub);
+
+      // Datos del día a día
+      const perDay = left > 0 ? left / daysLeft : 0;
+      const stats = document.getElementById('hoyCapStats');
+      if (stats) {
+        stats.textContent = '';
+        const tile = function(label, value, subTxt, bad) {
+          const d = mkEl('div', 'hcap-tile');
+          d.appendChild(mkEl('div', 'l', label));
+          d.appendChild(mkEl('div', 'v pv' + (bad ? ' bad' : ''), value));
+          if (subTxt) d.appendChild(mkEl('div', 's', subTxt));
+          stats.appendChild(d);
+        };
+        tile('Hoy', fmtEuro2(sp.today), perDay > 0 ? 'de ' + fmtEuro2(perDay) + ' al día' : (left <= 0 ? 'límite superado' : ''), perDay > 0 && sp.today > perDay + 0.005);
+        tile('Puedes gastar', fmtEuro2(perDay), 'al día de media');
+        tile('Quedan', daysLeft + (daysLeft === 1 ? ' día' : ' días'), 'hasta el ' + fmtD(sp.period.end));
+      }
+      const extra = document.getElementById('hoyCapExtra');
+      if (extra) {
+        extra.textContent = '';
+        const kS = dateKey(sp.period.start), kE = dateKey(sp.period.end), kToday = dateKey(sp.now);
+        const kYest = dateKey(new Date(sp.now.getFullYear(), sp.now.getMonth(), sp.now.getDate() - 1));
+        let last = null; const cats = {};
+        (state.transactions || []).forEach(function(tx) {
+          if (tx.type !== 'expense' || tx.reconcile) return;
+          const k = dateKey(new Date(tx.date));
+          if (k < kS || k > kE) return;
+          if (!last || new Date(tx.date) > new Date(last.date)) last = tx;
+          const c = tx.category || 'Sin categoría'; cats[c] = (cats[c] || 0) + round2(tx.amount);
+        });
+        if (last) {
+          const lk = dateKey(new Date(last.date));
+          const when = lk === kToday ? 'hoy' : lk === kYest ? 'ayer' : fmtD(new Date(last.date));
+          const r = mkEl('div'); r.appendChild(document.createTextNode('🧾 Último gasto: ' + (last.concept || 'Sin concepto') + ' · '));
+          r.appendChild(mkEl('b', 'pv', fmtEuro2(last.amount))); r.appendChild(document.createTextNode(' · ' + when)); extra.appendChild(r);
+        }
+        const top = Object.keys(cats).sort(function(a, b) { return cats[b] - cats[a]; })[0];
+        if (top) {
+          const r = mkEl('div'); r.appendChild(document.createTextNode('🏷️ Más gastado: ' + top + ' · '));
+          r.appendChild(mkEl('b', 'pv', fmtEuro2(cats[top]))); r.appendChild(document.createTextNode(' (' + Math.round(cats[top] / Math.max(sp.month, 0.01) * 100) + '%)')); extra.appendChild(r);
+        }
+        if (!last) extra.appendChild(mkEl('div', '', 'Aún no hay gastos en este periodo.'));
+      }
     }
     function renderDailyPill() {
       const el = document.getElementById('dailyPill');
