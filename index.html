@@ -55,6 +55,9 @@
   </script>
   <style>
     html { background-color: #020617; } html:not(.dark) { background-color: #f4f6fb; }
+    /* Una vez cargada la app, la franja de la barra de estado (hora, batería) toma el mismo color que la cabecera, para que parezca una sola pieza */
+    html.app-ready { background-color: #ffffff; background-image: linear-gradient(rgb(var(--ac-500) / 0.10), rgb(var(--ac-500) / 0.10)); }
+    html.dark.app-ready { background-color: #0f172a; }
   </style>
   <script>
     window.tailwind = window.tailwind || {};
@@ -9309,9 +9312,10 @@
       const t0 = Date.now();
       function hideSplash() {
         const el = document.getElementById('splash'); if (!el) return;
-        setTimeout(function() { el.classList.add('out'); setTimeout(function() { el.remove(); }, 600); }, Math.max(0, 700 - (Date.now() - t0)));
+        setTimeout(function() { el.classList.add('out'); document.documentElement.classList.add('app-ready'); setTimeout(function() { el.remove(); }, 600); }, Math.max(0, 700 - (Date.now() - t0)));
       }
       if (document.readyState === 'complete') hideSplash(); else window.addEventListener('load', hideSplash);
+      setTimeout(function() { document.documentElement.classList.add('app-ready'); }, 5000);
     })();
 </script>
 </body>
