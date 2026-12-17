@@ -2410,6 +2410,16 @@
         if (!m) return null;
         return Number(m[1] + m[2].replace(/\./g, '') + '.' + m[3]);
       }
+      function settle(id, el) {          // red de seguridad: el texto final siempre es el valor real
+        const o = st[id]; clearTimeout(o.fix);
+        o.fix = setTimeout(function() {
+          if (o.to === null) return;
+          cancelAnimationFrame(o.raf);
+          const txt = fmtEuro2(o.to);
+          if (el.textContent !== txt) { o.busy = true; el.textContent = txt; if (o.obs) o.obs.takeRecords(); o.busy = false; }
+          o.cur = o.to;
+        }, 1000);
+      }
       function frame(id, el) {
         const o = st[id]; const t = Math.min(1, (performance.now() - o.t0) / 700);
         const e = 1 - Math.pow(1 - t, 3);
@@ -2420,16 +2430,18 @@
       }
       function watch(id) {
         const el = document.getElementById(id); if (!el) return;
-        st[id] = { cur: null, to: null, busy: false, raf: 0 };
+        st[id] = { cur: null, to: null, busy: false, raf: 0, fix: 0 };
         st[id].obs = new MutationObserver(function() {
-          const o = st[id]; if (o.busy || reduce) return;
+          const o = st[id]; if (o.busy) return;
           const v = parseEuro(el.textContent); if (v === null) return;
-          if (o.to !== null && Math.abs(v - o.to) < 0.005) return;      // mismo valor: nada que animar
+          cancelAnimationFrame(o.raf); clearTimeout(o.fix);
           const from = o.cur === null ? 0 : o.cur;
-          cancelAnimationFrame(o.raf);
+          const same = o.to !== null && Math.abs(v - o.to) < 0.005;
           o.to = v; o.from = from;
-          if (Math.abs(v - from) < 0.005) return;
-          o.t0 = performance.now(); frame(id, el);
+          const off = reduce || document.hidden || (typeof fxOn === 'function' && !fxOn('count'));
+          if (off || Math.abs(v - from) < 0.005) { o.cur = v; if (el.textContent !== fmtEuro2(v)) el.textContent = fmtEuro2(v); return; }
+          if (same) { o.cur = v; return; }
+          o.t0 = performance.now(); frame(id, el); settle(id, el);
         });
         st[id].obs.observe(el, { childList: true, characterData: true, subtree: true });
       }
@@ -4800,34 +4812,6 @@
         if (kind === 'err' || kind === 'big') setTimeout(function() { try { hapticEl.click(); } catch (e) {} }, 90);
       } catch (e) {}
     }
-    // Contador animado en los saldos principales
-    (function() {
-      const ids = ['totalBalance'];
-      const parse = function(t) { const n = parseFloat(String(t).replace(/[^\d,\-]/g, '').replace(',', '.')); return isFinite(n) ? n : null; };
-      const reduce = function() { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
-      function watch(el) {
-        let written = null, raf = 0, cur = 0, target = null;
-        new MutationObserver(function() {
-          const txt = el.textContent;
-          if (txt === written) return;
-          const to = parse(txt);
-          if (to === null) return;
-          if (raf && to === target) { if (written !== null) el.textContent = written; return; }
-          if (raf) { cancelAnimationFrame(raf); raf = 0; }
-          if (!fxOn('count') || reduce() || document.hidden || Math.abs(to - cur) < 0.005) { cur = to; return; }
-          const from = cur, t0 = performance.now(), dur = 750; target = to;
-          const step = function(now) {
-            const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-            cur = from + (to - from) * e;
-            written = k >= 1 ? txt : fmtEuro2(cur);
-            el.textContent = written;
-            if (k < 1) raf = requestAnimationFrame(step); else { raf = 0; cur = to; target = null; }
-          };
-          raf = requestAnimationFrame(step);
-        }).observe(el, { childList: true, characterData: true, subtree: true });
-      }
-      ids.forEach(function(id) { const el = document.getElementById(id); if (el) watch(el); });
-    })();
     applyFx();
 
     function celebrate(kind, title, text) {
@@ -5511,7 +5495,11 @@
       if (!hasAuto) return null;
 
       // URLSearchParams ya decodifica los valores: no se vuelve a decodificar
-      const autoType = (params.get('auto_type') || '').trim();
+      // El tipo se acepta sin importar mayúsculas ni tildes, y también en español (Gasto, Ingreso, Traspaso)
+      const typeRaw = (params.get('auto_type') || '').trim();
+      const typeKey = typeRaw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]+/g, '');
+      const typeAliases = { expense: 'expense', gasto: 'expense', gastos: 'expense', income: 'income', ingreso: 'income', ingresos: 'income', transfer: 'transfer', traspaso: 'transfer', traspasos: 'transfer' };
+      const autoType = typeAliases[typeKey] || typeRaw;
       const autoConcept = (params.get('auto_concept') || '').trim();
       const autoAmount = round2(parseAmountInput(params.get('auto_amount')));
       const autoAccount = (params.get('auto_account') || '').trim();
